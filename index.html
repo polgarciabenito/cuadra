@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15152a);--ink:light-dark(#1b1b3a,#f4f3ff);--soft:light-dark(#5a5a78,#b5b4d0);--panel:light-dark(#f3f2f8,#212140);--line:light-dark(#d9d7e6,#3b3b60);--blue:light-dark(#6a2ee6,#b79bff);--ok:light-dark(#127a48,#45d492);--okt:light-dark(#fff,#0b2417);--hot:light-dark(#d3302f,#ff7b74);--sun:#ffc233;--on:light-dark(#fff,#1a1033)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Claro por defecto y oscuro si el móvil está en oscuro. Sin light-dark(), que no funciona en iPhone con iOS 17.4 o anterior. */
+:root{color-scheme:light dark;--bg:#fff;--ink:#1b1b3a;--soft:#5a5a78;--panel:#f3f2f8;--line:#d9d7e6;--blue:#6a2ee6;--ok:#127a48;--okt:#fff;--hot:#d3302f;--sun:#ffc233;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#15152a;--ink:#f4f3ff;--soft:#b5b4d0;--panel:#212140;--line:#3b3b60;--blue:#b79bff;--ok:#45d492;--okt:#0b2417;--hot:#ff7b74;--on:#1a1033}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.05}h2{font-size:23px;line-height:1.2}h3{font-size:17px}
@@ -86,6 +87,8 @@ const D=s=>new Date(s+'T12:00'),shift=(s,n)=>{const d=D(s);d.setDate(d.getDate()
 const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),toM=t=>{const [h,m]=t.split(':');return h*60+ +m};
 const range=(a,b)=>{const s=toM(a);let e=toM(b);if(e<=s)e+=1440;return [s,e]};
 const long=s=>D(s).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
+// Si una hora cae en la madrugada siguiente (1440 o más), la pasa al día que toca.
+const norm=(d,s,e)=>s>=1440?[shift(d,1),s-1440,e-1440]:[d,s,e];
 const RS={si:'Voy',quiza:'Quizás',no:'No voy'};
 
 // ---------- Conexión con la base de datos ----------
@@ -107,13 +110,16 @@ const started=x=>{const d=D(x.date);d.setHours(0,x.s,0,0);return d<=new Date()};
 function free(p,d){const cuts=S.events.filter(x=>x.ok&&['si','quiza'].includes(x.rsvp[p])).flatMap(x=>[-1,0,1].filter(k=>shift(d,k)===x.date).map(k=>[x.s+k*1440,x.e+k*1440]));
   if(d<day(0))return[];if(d===day(0)){const n=new Date();cuts.push([0,Math.ceil((n.getHours()*60+n.getMinutes())/15)*15])}return minus(raw(p,d),cuts)}
 const lists=(g,d,lo=0,hi=1800)=>Object.fromEntries(g.members.map(p=>[p,free(p,d).map(([s,e])=>[Math.max(s,lo),Math.min(e,hi)]).filter(x=>x[1]>x[0])]));
-function slots(g,mins,days=14){const out=[];for(let i=0;i<days;i++){const d=day(i);for(const m of matches(lists(g,d),mins))if(m.who.length>=quo(g))out.push({...m,date:d})}
+function slots(g,mins,days=14){const out=[];for(let i=0;i<days;i++){const d=day(i);for(const m of matches(lists(g,d),mins))if(m.who.length>=quo(g)){const [date,s,e]=norm(d,m.s,m.e);out.push({...m,date,s,e})}}
   return out.sort((a,b)=>b.who.length-a.who.length||a.date.localeCompare(b.date)||a.s-b.s)}
 const live=x=>x.date>=day(0);
 const quo=g=>Math.min(Math.max(2,g.members.length),g.min||Math.max(2,Math.ceil(g.members.length/2)));
 const few=l=>l.length>5?names(l.slice(0,4))+' y '+(l.length-4)+' más':names(l);
-const can=(g,d,s,e)=>g.members.filter(p=>free(p,d).some(x=>x[0]<=s&&x[1]>=e));
-const missing=g=>g.members.filter(p=>![...Array(14)].some((_,i)=>raw(p,day(i)).length));
+// Tiempo libre de un día contando lo que llega de la noche anterior y lo que sigue en el día siguiente.
+const around=(p,d)=>merge([-1,0,1].flatMap(k=>free(p,shift(d,k)).map(([s,e])=>[s+k*1440,e+k*1440])));
+const can=(g,d,s,e)=>g.members.filter(p=>around(p,d).some(x=>x[0]<=s&&x[1]>=e));
+// Quien ya va a una quedada confirmada del grupo no cuenta como pendiente: esa quedada pudo gastar su único hueco.
+const missing=g=>g.members.filter(p=>!S.events.some(x=>x.g===g.id&&x.ok&&live(x)&&['si','quiza'].includes(x.rsvp[p]))&&![...Array(14)].some((_,i)=>raw(p,day(i)).length));
 
 function calendar(g){const ds=[...Array(7)].map((_,i)=>day(V.week*7+i));
   const evs=d=>S.events.filter(x=>x.date===d&&(g?x.g===g.id:S.groups.find(k=>k.id===x.g)?.members.includes(S.me)&&x.rsvp[S.me]!=='no'));
@@ -128,7 +134,7 @@ function calendar(g){const ds=[...Array(7)].map((_,i)=>day(V.week*7+i));
 
 const ADD='<button class="go" id="plus" data-a="add">+ Añadir tiempo libre</button>',PRE=[['Mañana','10:00','14:00'],['Tarde','16:00','20:00'],['Noche','20:00','00:00'],['Todo','10:00','00:00']];
 // Hoja para crear o editar tiempo libre. i = tramo que se edita, si lo hay.
-function askFree(d,s,e,i){const base=G()?0:V.week*7,ds=[...Array(7)].map((_,k)=>day(base+k));if(!ds.includes(d))d=ds[0];
+function askFree(d,s,e,i){let ds=[...Array(7)].map((_,k)=>day(V.week*7+k));if(d===shift(ds[6],1))ds=ds.map(x=>shift(x,1));if(!ds.includes(d))d=ds[0];
   ask(i==null?'¿Cuándo estás libre?':'Editar tiempo libre',`<div class="days">${ds.map(x=>`<label><input type="checkbox" name="dd" id="c${x}" value="${x}"${x===d?' checked':''} aria-label="${long(x)}"><span>${D(x).toLocaleDateString('es',{weekday:'short'})}<b>${D(x).getDate()}</b></span></label>`).join('')}</div>
   <div class="pre">${PRE.map(p=>`<button type="button" data-a="pre" data-s="${p[1]}" data-e="${p[2]}">${p[0]}</button>`).join('')}</div>
   <div class="time"><label>Desde<input type="time" id="fs" required value="${hm(s)}"></label><label>Hasta<input type="time" id="fe" required value="${hm(e)}"></label></div>
@@ -139,7 +145,7 @@ function askFree(d,s,e,i){const base=G()?0:V.week*7,ds=[...Array(7)].map((_,k)=>
 
 const by_=x=>x.by||'yo';
 function evCard(x){const g=S.groups.find(g=>g.id===x.g);if(!g)return'';const by=k=>g.members.filter(p=>x.rsvp[p]===k),no=g.members.filter(p=>!x.rsvp[p]);
-  return `<article class="card" id="e${x.id}"><div class="row sp"><span class="tag ${x.ok?'conf':'vote'}">${x.ok?'Confirmada':'En votación'}</span><span class="s">${esc(g.name)}</span></div><h2>${esc(x.name)}</h2><p>${long(x.date)}, ${hm(x.s)} – ${hm(x.e)}</p><p class="s">${by_(x)===S.me?'La propones tú':'Propone '+esc(nm(by_(x)))}. ${started(x)?'Votación cerrada':'Se vota hasta que empiece'}.</p>
+  return `<article class="card" id="e${x.id}"><div class="row sp"><span class="tag ${x.ok?'conf':'vote'}">${x.ok?'Confirmada':started(x)?'No se confirmó':'En votación'}</span><span class="s">${esc(g.name)}</span></div><h2>${esc(x.name)}</h2><p>${long(x.date)}, ${hm(x.s)} – ${hm(x.e)}</p><p class="s">${by_(x)===S.me?'La propones tú':'Propone '+esc(S.people[by_(x)]||'alguien que ya no está')}. ${started(x)?'Votación cerrada':'Se vota hasta que empiece'}.</p>
   <div class="cnt"><span class="yes"><b>${by('si').length}</b>Van</span><span class="may"><b>${by('quiza').length}</b>Quizás</span><span class="nop"><b>${by('no').length}</b>No van</span><span><b>${no.length}</b>Faltan</span></div>
   <details><summary>Ver quién</summary><p class="s">${Object.keys(RS).filter(k=>by(k).length).map(k=>RS[k]+': '+esc(names(by(k)))).concat(no.length?'Sin contestar: '+esc(names(no)):[]).join('<br>')}</p></details>
   ${started(x)?'':`<div class="row">${Object.entries(RS).map(([k,v])=>`<button id="${x.id+k}" class="${{si:'yes',quiza:'may',no:'nop'}[k]}" data-a="rsvp" data-i="${x.id}" data-v="${k}" aria-pressed="${x.rsvp[S.me]===k}">${v}</button>`).join('')}</div>`}
@@ -151,7 +157,7 @@ function render(){const f=document.activeElement?.id,g=G();if(!g)V.view='me';
   let h;
   if(!g){const up=S.events.filter(x=>live(x)&&S.groups.find(k=>k.id===x.g)?.members.includes(S.me)).sort((a,b)=>(a.date+hm(a.s)).localeCompare(b.date+hm(b.s)));
     h=`<div class="row sp" style="margin-bottom:16px"><div><h2>Tu tiempo libre</h2><p class="s">Toca el calendario a la hora que puedas. Vale para todos tus grupos.</p></div>${ADD}</div>${calendar()}<section class="st" style="margin-top:32px"><h2>Próximas quedadas de todos tus grupos</h2>${up.length?`<div class="plans">${up.map(evCard).join('')}</div>`:`<p class="s">${S.groups.length?'Entra en un grupo y propón la primera.':'Crea tu primer grupo con el botón + Grupo.'}</p>`}</section>`}
-  else{const mis=missing(g),L=lists(g,V.day),best=slots(g,60).filter((m,i,l)=>l.findIndex(x=>x.date===m.date)===i).slice(0,3),evs=S.events.filter(x=>x.g===g.id&&x.date>=day(-7)).sort((a,b)=>a.date.localeCompare(b.date));
+  else{const mis=missing(g),L=lists(g,V.day),best=slots(g,60).filter((m,i,l)=>l.findIndex(x=>x.date===m.date)===i).slice(0,3),evs=S.events.filter(x=>x.g===g.id&&x.date>=day(-7)).sort((a,b)=>started(a)-started(b)||a.date.localeCompare(b.date));
     const yes=g.members.filter(p=>L[p].length),nope=g.members.filter(p=>!L[p].length),N=g.members.length;
     h=`<div class="row sp" style="margin-bottom:20px"><div><h2>${esc(g.name)}</h2><p class="s">${N===1?'De momento estás tú. Pulsa Invitar y pasa el enlace.':`${N} personas. ${N-mis.length} con horas apuntadas. Con ${quo(g)} ya quedáis.`}</p></div><div class="row">${ADD}<button data-a="invite">Invitar</button><button data-a="editgroup">Ajustes</button></div></div>
     ${evs.length?`<section class="st" style="margin-bottom:28px"><h2>Quedadas</h2><div class="plans">${evs.map(evCard).join('')}</div></section>`:''}
@@ -174,7 +180,7 @@ async function welcome(code,err=''){let inv=null;if(code)try{inv=await rpc('ver_
     history.replaceState(null,'',base());render()}catch(x){$('herr').textContent=x.message;b.disabled=false}}}
 
 function toast(t,u){undo=u;$('toast').hidden=false;$('toast').innerHTML=esc(t)+(u?'<button class="txt" data-a="undo">Deshacer</button>':'<span style="padding:8px"></span>');clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
-const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Copiado. Pégalo en WhatsApp.'),()=>ask('Copia este texto',`<textarea id="cp" rows="7" style="width:100%;font:inherit" readonly>${esc(t)}</textarea>`,()=>{},'Cerrar'));
+const copy=t=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado. Pégalo en WhatsApp.'),()=>ask('Copia este texto',`<textarea id="cp" rows="7" style="width:100%;font:inherit" readonly>${esc(t)}</textarea>`,()=>{},'Cerrar'));
 let onok,oninp;function ask(title,body,fn,ok='Guardar'){onok=fn;oninp=null;$('frm').innerHTML=`<h2>${title}</h2>${body}<p id="err" role="alert" style="color:var(--hot)"></p><div class="row"><button class="go">${ok}</button><button type="button" data-a="close">Cerrar</button></div>`;if(!$('dlg').open)$('dlg').showModal()}
 const opt=(o,v)=>o.map(([k,t])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`).join('');
 function askGroup(g){const own=!g||g.owner===S.me;
@@ -184,7 +190,7 @@ function askGroup(g){const own=!g||g.owner===S.me;
   if(g)return send('editar_grupo',{grupo:g.id,nombre,minimo},'Grupo actualizado.');
   const had=S.groups.map(x=>x.id);await send('crear_grupo',{nombre,minimo});V.view=S.groups.find(x=>!had.includes(x.id)).id;render();toast('Grupo creado. Pulsa Invitar para pasar el enlace.')},own?'Guardar':'Vale')}
 const sure=(t,b,fn,ok)=>ask(t,`<p>${b}</p>`,fn,ok);
-function askEvent(d){const g=G();ask('Proponer quedada',`<label>¿Qué hacemos? (opcional)<input id="fn" maxlength="80" placeholder="Cenar, bolera, por decidir"></label><label>Día<input type="date" id="fd" required min="${day(0)}" value="${d.d}"></label><div class="time"><label>Desde<input type="time" id="fs" required value="${hm(+d.s)}"></label><label>Hasta<input type="time" id="fe" required value="${hm(+d.e)}"></label></div><p id="fw" role="status"></p>`,()=>{
+function askEvent(d){const g=G(),[dd,ds,de]=norm(d.d,+d.s,+d.e);ask('Proponer quedada',`<label>¿Qué hacemos? (opcional)<input id="fn" maxlength="80" placeholder="Cenar, bolera, por decidir"></label><label>Día<input type="date" id="fd" required min="${day(0)}" value="${dd}"></label><div class="time"><label>Desde<input type="time" id="fs" required value="${hm(ds)}"></label><label>Hasta<input type="time" id="fe" required value="${hm(de)}"></label></div><p id="fw" role="status"></p>`,()=>{
   const [s,e]=range($('fs').value,$('fe').value);if(started({date:$('fd').value,s}))return'Esa hora ya ha pasado.';return send('proponer',{grupo:g.id,nombre:$('fn').value,dia:$('fd').value,desde:s,hasta:e},'Propuesta creada. Ya podéis votar.')},'Proponer');
   oninp=()=>{if(!$('fd').value||!$('fs').value||!$('fe').value)return;const w=can(g,$('fd').value,...range($('fs').value,$('fe').value)),n=w.length,N=g.members.length;$('fw').textContent=n?`Podéis ${n} de ${N} todo el rato: ${few(w)}.`:'Nadie tiene libre todo ese rato.';$('fw').style.cssText='font-weight:500;color:var(--'+(n>=quo(g)?'ok':'hot')+')'};oninp()}
 
@@ -201,7 +207,7 @@ const act={
  back:()=>{const k=$('hl').value.split('#yo=')[1]?.trim();if(k){location.hash='yo='+k;location.reload()}else $('herr').textContent='Ese enlace no parece un enlace personal.';return 1},
  propose:d=>(askEvent(d),1),
  // Al tocar un tramo se amplía a todo el rato en que esas mismas personas siguen libres.
- pick:d=>{const g=G(),w=can(g,d.d,+d.s,+d.e).map(p=>free(p,d.d).find(x=>x[0]<=+d.s&&x[1]>=+d.e));V.day=d.d;render();askEvent({d:d.d,s:Math.max(...w.map(x=>x[0])),e:Math.min(...w.map(x=>x[1]))});return 1},
+ pick:d=>{const g=G(),w=g.members.map(p=>free(p,d.d).find(x=>x[0]<=+d.s&&x[1]>=+d.e)).filter(Boolean);V.day=d.d;render();askEvent({d:d.d,s:Math.max(...w.map(x=>x[0])),e:Math.min(...w.map(x=>x[1]))});return 1},
  goto:d=>{$('e'+d.i)?.scrollIntoView({behavior:'smooth',block:'start'});return 1},rsvp:d=>run('votar',{quedada:d.i,voto:d.v}),
  ok:d=>run('confirmar',{quedada:d.i},'Quedada confirmada. Ese rato ya no sale libre en otros grupos.'),
  delev:d=>{sure('¿Cancelar la quedada?','Desaparecerá para todo el grupo, con sus votos.',()=>send('cancelar',{quedada:d.i},'Quedada cancelada.'),'Cancelar quedada');return 1},
@@ -212,11 +218,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
 $('frm').addEventListener('input',()=>oninp?.());
 $('frm').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;$('err').textContent='';try{const m=await onok();if(m)$('err').textContent=m;else $('dlg').close()}catch(x){$('err').textContent=x.message}if(b)b.disabled=false});
 // Tocar crea 2 horas desde ese punto; con el ratón se puede arrastrar para marcar el tramo.
-let drag;const at=(c,y)=>{const b=c.getBoundingClientRect();return Math.round((+c.dataset.lo+(y-b.top)/b.height*c.dataset.h)/30)*30};
+let drag;const at=(c,y)=>{const b=c.getBoundingClientRect();return +c.dataset.lo+(y-b.top)/b.height*c.dataset.h},r30=m=>Math.round(m/30)*30;
 document.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-a=tap]');drag=c&&e.target===c&&e.pointerType==='mouse'?{c,y:e.clientY}:null});
 document.addEventListener('pointermove',e=>{if(!drag||Math.abs(e.clientY-drag.y)<12)return;let g=drag.c.querySelector('.gh');if(!g){g=document.createElement('i');g.className='gh';drag.c.append(g)}const b=drag.c.getBoundingClientRect(),a=Math.min(drag.y,e.clientY)-b.top;g.style.cssText=`top:${a}px;height:${Math.abs(e.clientY-drag.y)}px`});
 document.addEventListener('pointerup',()=>document.querySelector('.gh')?.remove());
-document.addEventListener('click',e=>{const c=e.target.closest('[data-a]');if(c?.dataset.a!=='tap')return;let s=at(c,e.clientY),t;const y=drag?.c===c?drag.y:e.clientY;if(Math.abs(e.clientY-y)>=12){t=Math.max(s,at(c,y));s=Math.min(s,at(c,y));if(t===s)t+=30}else{s=Math.floor(s/60)*60;t=s+120}askFree(c.dataset.v,s,t)});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-a]');if(c?.dataset.a!=='tap')return;let s=at(c,e.clientY),t;const y=drag?.c===c?drag.y:e.clientY;if(Math.abs(e.clientY-y)>=12){const o=r30(at(c,y));s=r30(s);t=Math.max(s,o);s=Math.min(s,o);if(t===s)t+=30}else{s=Math.max(+c.dataset.lo,Math.min(+c.dataset.lo+ +c.dataset.h-60,Math.floor(s/60)*60));t=s+120}askFree(...norm(c.dataset.v,s,t))});
 // Trae los cambios de los demás cada 25 segundos y al volver a la pestaña.
 async function refresh(){if(!S||!K||busy||document.hidden||$('dlg').open||$('hello'))return;const old=JSON.stringify(S);try{const s=await rpc('estado',{clave:K});if(busy||$('dlg').open)return;take(s);if(JSON.stringify(S)!==old)render()}catch{}}
 setInterval(refresh,25000);document.addEventListener('visibilitychange',refresh);
