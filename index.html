@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Cuadra</title>
+<meta name="description" content="¿Cuándo os cuadra? Apuntad vuestro tiempo libre y encontrad cuándo quedar.">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15152a);--ink:light-dark(#1b1b3a,#f4f3ff);--soft:light-dark(#5a5a78,#b5b4d0);--panel:light-dark(#f3f2f8,#212140);--line:light-dark(#d9d7e6,#3b3b60);--blue:light-dark(#6a2ee6,#b79bff);--ok:light-dark(#127a48,#45d492);--okt:light-dark(#fff,#0b2417);--hot:light-dark(#d3302f,#ff7b74);--sun:#ffc233;--on:light-dark(#fff,#1a1033)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.05}h2{font-size:23px;line-height:1.2}h3{font-size:17px}
+.w{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:8px 14px}
+button{cursor:pointer;font-weight:500}input,select{width:100%}label{display:grid;gap:4px;font-size:14px;color:var(--soft)}label>*{font-size:16px;color:var(--ink)}
+.go{background:var(--blue);color:var(--on);border-color:transparent}.txt{border:0;background:none;padding-inline:8px;color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}.s{color:var(--soft);font-size:14px}.st{display:grid;gap:14px;align-content:start}
+.card{background:var(--panel);border-radius:18px;padding:16px;display:grid;gap:10px}
+[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:#6a2ee6;color:#fff;padding-block:16px 14px}header select{background:#fff;color:#1b1b3a;border:0;width:auto;max-width:130px}
+header button{background:#ffffff24;color:#fff;border-color:#ffffff66}header [aria-pressed=true]{background:#fff;color:#4a17b8;border-color:#fff}header :focus-visible{outline-color:#ffc233}
+header .row{flex-wrap:nowrap}header h1{display:flex;gap:10px;align-items:center}header svg{width:36px;flex:none}header label{color:#fff;display:flex;align-items:center;gap:8px;font-size:14px}
+#nav{display:flex;gap:8px;overflow-x:auto;padding:14px 4px 4px}#nav button{flex:none}
+#demo{background:var(--panel);font-size:14px}#demo .w{display:flex;justify-content:space-between;align-items:center;gap:8px}
+</style>
+<header><div class="w"><div class="row sp"><h1><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><rect x="3" y="3" width="13" height="13" rx="4"/><rect x="20" y="3" width="13" height="13" rx="4"/><rect x="3" y="20" width="13" height="13" rx="4"/></g><rect x="18.5" y="18.5" width="16" height="16" rx="5" fill="#45d492"/><path d="M22.5 26.5l3 3 5-6" fill="none" stroke="#0b2417" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Cuadra</h1><button data-a="account" id="acc" hidden></button></div><nav id="nav" aria-label="Calendarios"></nav></div></header>
+<style>
+main{padding-block:22px 90px}.two{display:grid;gap:24px}@media(min-width:860px){.two{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.cal{display:grid;grid-template-columns:38px repeat(7,minmax(0,1fr));gap:4px}
+.cal button.d{padding:4px 0;font-size:14px;line-height:1.25;border-radius:10px}.d b{display:block;font-size:18px}
+.hrs,.col{position:relative;height:clamp(440px,62vh,600px)}.hrs span{position:absolute;right:4px;font-size:13px;color:var(--soft);transform:translateY(-50%)}
+.col{background:var(--panel);border-radius:10px;overflow:hidden;cursor:pointer}.col.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.col i{position:absolute;inset-inline:0;font-style:normal;font-weight:700;font-size:14px;display:grid;place-items:center;overflow:hidden;border-bottom:1px solid var(--bg)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--soft)}.key i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+.plans{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.big{font-size:26px;font-weight:700;line-height:1.1}.tag{border-radius:99px;padding:3px 10px;font-size:14px;background:var(--bg)}
+.top{background:var(--blue);color:var(--on)}.top .s{color:inherit}.top .go{background:var(--bg);color:var(--blue)}
+.time{display:grid;grid-template-columns:1fr 1fr;gap:8px}.time button{grid-column:1/-1}
+.bar{display:flex;height:14px;border-radius:9px;overflow:hidden;background:var(--bg)}
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(440px,calc(100vw - 24px));padding:20px}@media(max-width:600px){dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;padding-bottom:28px}}
+.col button{position:absolute;inset-inline:2px;min-height:0;padding:2px 0;border:0;border-radius:8px;background:var(--ok);color:var(--okt);font-size:13px;line-height:1.2;overflow:hidden;display:grid;place-content:center}
+.col i.gh{background:var(--ok);opacity:.6;border-radius:8px;pointer-events:none}
+.col button.seg{inset-inline:0;border-radius:0;border-bottom:1px solid var(--bg);font-weight:700;font-size:15px;color:var(--ink)}
+.col button.ev{z-index:1;border-radius:7px;background:var(--blue);color:var(--on);border:2px solid var(--bg);overflow-wrap:anywhere;font-weight:500;line-height:1.1}.col button.ev.vote{background:var(--sun);color:#1b1b3a;border:2px dashed #1b1b3a}
+.col[data-a=tap] button.ev{left:11px}
+.yes[aria-pressed=true],.cnt .yes{background:var(--ok);color:var(--okt);border-color:transparent}.may[aria-pressed=true],.cnt .may{background:var(--sun);color:#1b1b3a;border-color:transparent}.nop[aria-pressed=true],.cnt .nop{background:var(--hot);color:var(--on);border-color:transparent}
+.cnt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:13px}.cnt span{border-radius:10px;padding:6px 2px;background:var(--bg)}.cnt b{display:block;font-size:21px;line-height:1.1}
+.tag.vote{background:var(--sun);color:#1b1b3a}.tag.conf{background:var(--blue);color:var(--on)}summary{cursor:pointer;padding-block:8px;color:var(--soft);font-size:14px}article{scroll-margin-top:16px}
+.li{border-top:1px solid var(--line);padding-top:10px;flex-wrap:nowrap}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.days label{position:relative;display:block}.days input{position:absolute;inset:0;opacity:0;height:100%;min-height:0;cursor:pointer}
+.days span{display:block;text-align:center;border:1.5px solid var(--line);border-radius:12px;padding:6px 0;font-size:14px;line-height:1.25}.days b{display:block;font-size:17px}.days :checked+span{background:var(--blue);color:var(--on);border-color:transparent}.days :checked+span b{color:inherit}.days :focus-visible+span{outline:3px solid var(--hot)}
+.pre{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pre button{padding-inline:2px;font-size:15px}
+.chk{grid-auto-flow:column;grid-template-columns:24px 1fr;align-items:center;gap:10px;min-height:44px}.chk input{width:22px;min-height:22px;accent-color:var(--blue)}
+dialog::backdrop{background:#0008}
+#toast{position:fixed;z-index:5;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#1b1b3a;color:#fff;border-radius:14px;padding:6px 8px 6px 16px;display:flex;gap:8px;align-items:center;border:1px solid #fff4}#toast[hidden]{display:none}#toast button{color:#c9b3ff}
+</style>
+<main class="w" id="app"></main>
+<dialog id="dlg"><form id="frm" class="st"></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<script>
+/*LOGIC*/
+// Horas en minutos desde las 00:00 del día. Pasar de 1440 = madrugada siguiente.
+function merge(l){const r=[];for(const [s,e] of [...l].sort((a,b)=>a[0]-b[0])){const u=r[r.length-1];if(u&&s<=u[1])u[1]=Math.max(u[1],e);else r.push([s,e])}return r}
+function minus(l,cuts){for(const [a,b] of cuts)l=l.flatMap(([s,e])=>b<=s||a>=e?[[s,e]]:[[s,a],[b,e]].filter(x=>x[1]>x[0]));return l}
+// Ventanas donde coincide el mismo grupo de personas al menos `dur` minutos.
+function matches(lists,dur){const out=new Map();
+  for(const t of new Set(Object.values(lists).flat().map(x=>x[0]))){
+    const who=[];let s=0,e=1e9;
+    for(const p in lists){const x=lists[p].find(x=>x[0]<=t&&x[1]>=t+dur);if(x){who.push(p);s=Math.max(s,x[0]);e=Math.min(e,x[1])}}
+    if(who.length)out.set(s+'-'+e+who,{s,e,who})}
+  return [...out.values()].sort((a,b)=>b.who.length-a.who.length||a.s-b.s)}
+// Tramos con el número de personas libres, para pintar el mapa.
+function segments(lists){const all=Object.values(lists),pts=[...new Set(all.flat(2))].sort((a,b)=>a-b),r=[];
+  for(let i=0;i<pts.length-1;i++){const n=all.filter(l=>l.some(x=>x[0]<=pts[i]&&x[1]>=pts[i+1])).length;if(n)r.push([pts[i],pts[i+1],n])}return r}
+/*END*/
+{
+const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),uid=()=>Math.random().toString(36).slice(2,9);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=n=>{const d=new Date();return iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
+const D=s=>new Date(s+'T12:00'),shift=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),toM=t=>{const [h,m]=t.split(':');return h*60+ +m};
+const range=(a,b)=>{const s=toM(a);let e=toM(b);if(e<=s)e+=1440;return [s,e]};
+const long=s=>D(s).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
+const RS={si:'Voy',quiza:'Quizás',no:'No voy'};
+
+// ---------- Conexión con la base de datos ----------
+// S = lo que devuelve la función "estado" del SQL. K = tu clave personal.
+let S=null,K='',V={view:'me',week:0,day:day(0)},undo,tt,busy=0;
+const KEY='cuadra-clave',store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
+async function rpc(fn,args){let r;
+  try{r=await fetch(CONFIG.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CONFIG.key},body:JSON.stringify(args)})}catch{throw Error('No hay conexión. Inténtalo otra vez.')}
+  const j=await r.json().catch(()=>null);if(!r.ok)throw Error(j?.message||'Algo ha fallado. Inténtalo otra vez.');return j}
+const take=s=>{s.myname=s.people[s.me];s.people[s.me]='Tú';S=s};
+// Llama a una función que cambia algo y pinta el resultado.
+async function send(fn,args,msg,u){busy++;try{take(await rpc(fn,{clave:K,...args}));render();if(msg)toast(msg,u)}finally{busy--}}
+const run=(...a)=>(send(...a).catch(e=>toast(e.message)),1);
+const base=()=>location.href.split('#')[0],invite=g=>base()+'#g='+g.code,mine=()=>base()+'#yo='+K;
+const G=()=>S.groups.find(g=>g.id===V.view),nm=p=>S.people[p]||'?',names=l=>l.map(nm).join(', ');
+const raw=(p,d)=>S.avail[p]?.[d]||[];
+const started=x=>{const d=D(x.date);d.setHours(0,x.s,0,0);return d<=new Date()};
+// Una quedada confirmada ocupa tu hueco si vas o quizá vas, también si pasa de medianoche.
+function free(p,d){const cuts=S.events.filter(x=>x.ok&&['si','quiza'].includes(x.rsvp[p])).flatMap(x=>[-1,0,1].filter(k=>shift(d,k)===x.date).map(k=>[x.s+k*1440,x.e+k*1440]));
+  if(d<day(0))return[];if(d===day(0)){const n=new Date();cuts.push([0,Math.ceil((n.getHours()*60+n.getMinutes())/15)*15])}return minus(raw(p,d),cuts)}
+const lists=(g,d,lo=0,hi=1800)=>Object.fromEntries(g.members.map(p=>[p,free(p,d).map(([s,e])=>[Math.max(s,lo),Math.min(e,hi)]).filter(x=>x[1]>x[0])]));
+function slots(g,mins,days=14){const out=[];for(let i=0;i<days;i++){const d=day(i);for(const m of matches(lists(g,d),mins))if(m.who.length>=quo(g))out.push({...m,date:d})}
+  return out.sort((a,b)=>b.who.length-a.who.length||a.date.localeCompare(b.date)||a.s-b.s)}
+const live=x=>x.date>=day(0);
+const quo=g=>Math.min(Math.max(2,g.members.length),g.min||Math.max(2,Math.ceil(g.members.length/2)));
+const few=l=>l.length>5?names(l.slice(0,4))+' y '+(l.length-4)+' más':names(l);
+const can=(g,d,s,e)=>g.members.filter(p=>free(p,d).some(x=>x[0]<=s&&x[1]>=e));
+const missing=g=>g.members.filter(p=>![...Array(14)].some((_,i)=>raw(p,day(i)).length));
+
+function calendar(g){const ds=[...Array(7)].map((_,i)=>day(V.week*7+i));
+  const evs=d=>S.events.filter(x=>x.date===d&&(g?x.g===g.id:S.groups.find(k=>k.id===x.g)?.members.includes(S.me)&&x.rsvp[S.me]!=='no'));
+  const data=ds.map(d=>({d,seg:g?segments(lists(g,d)):raw(S.me,d),ev:evs(d)})),t=data.flatMap(x=>[...x.seg.map(s=>[s[0],s[1]]),...x.ev.map(e=>[e.s,e.e])]);
+  const lo=Math.floor(Math.min(540,...t.map(x=>x[0]))/60)*60,hi=Math.ceil(Math.max(1440,...t.map(x=>x[1]))/60)*60,H=hi-lo,pos=(s,e)=>`top:${(s-lo)/H*100}%;height:${(e-s)/H*100}%`;
+  const N=g?.members.length,Q=g&&quo(g),col=n=>n===N?'background:var(--ok);color:var(--okt)':`background:color-mix(in srgb,var(--ok) ${Math.round(n>=Q?42+(n-Q)/Math.max(1,N-Q)*14:10+n/Q*14)}%,var(--panel))`;
+  let h='';for(let m=lo;m<=hi;m+=180)h+=`<span style="top:${Math.min(98,Math.max(2,(m-lo)/H*100))}%">${hm(m).slice(0,2)}h</span>`;
+  return `<div class="st"><div class="row sp"><button data-a="week" data-v="-1" id="wp" aria-label="Semana anterior"${V.week?'':' disabled style="opacity:.35"'}>←</button><b>${D(ds[0]).toLocaleDateString('es',{day:'numeric',month:'short'})} – ${D(ds[6]).toLocaleDateString('es',{day:'numeric',month:'short'})}</b><button data-a="week" data-v="1" id="wn" aria-label="Semana siguiente">→</button></div>
+  <div class="cal"><span></span>${ds.map(d=>`<button class="d" id="d${d}" data-a="${g?'day':'add'}" data-v="${d}" ${g?`aria-pressed="${d===V.day}"`:''} aria-label="${g?'':'Añadir tiempo libre el '}${long(d)}">${D(d).toLocaleDateString('es',{weekday:'short'})}<b>${D(d).getDate()}</b></button>`).join('')}
+  <div class="hrs">${h}</div>${data.map(x=>`<div class="col${g&&x.d===V.day?' on':''}" data-a="${g?'day':'tap'}" data-v="${x.d}" data-lo="${lo}" data-h="${H}">${x.seg.map(([s,e,n],i)=>!g?`<button data-a="edit" data-d="${x.d}" data-i="${i}" style="${pos(s,e)}" aria-label="Libre ${long(x.d)} de ${hm(s)} a ${hm(e)}. Editar">${e-s>=90?`<span>${hm(s)}</span><span>${hm(e)}</span>`:''}</button>`:`<button class="seg" data-a="pick" data-d="${x.d}" data-s="${s}" data-e="${e}" style="${pos(s,e)};${col(n)}" aria-label="${long(x.d)}, de ${hm(s)} a ${hm(e)}: podéis ${n} de ${N}. Proponer quedada">${e-s>=60?n:''}</button>`).join('')}${x.ev.map(e=>`<button class="ev${e.ok?'':' vote'}" data-a="goto" data-i="${e.id}" style="${pos(e.s,e.e)}">${esc(e.name)}</button>`).join('')}</div>`).join('')}</div>
+  <div class="key">${(g?[['color-mix(in srgb,var(--ok) 18%,var(--panel))',`Menos de ${Q}`],['color-mix(in srgb,var(--ok) 48%,var(--panel))',`${Q} o más, suficiente`],['var(--ok)','Podéis todos']]:[['var(--ok)','Estás libre']]).concat([['var(--sun)','En votación'],['var(--blue)','Confirmada']]).map(k=>`<span><i style="background:${k[0]}"></i>${k[1]}</span>`).join('')}</div></div>`}
+
+const ADD='<button class="go" id="plus" data-a="add">+ Añadir tiempo libre</button>',PRE=[['Mañana','10:00','14:00'],['Tarde','16:00','20:00'],['Noche','20:00','00:00'],['Todo','10:00','00:00']];
+// Hoja para crear o editar tiempo libre. i = tramo que se edita, si lo hay.
+function askFree(d,s,e,i){const base=G()?0:V.week*7,ds=[...Array(7)].map((_,k)=>day(base+k));if(!ds.includes(d))d=ds[0];
+  ask(i==null?'¿Cuándo estás libre?':'Editar tiempo libre',`<div class="days">${ds.map(x=>`<label><input type="checkbox" name="dd" id="c${x}" value="${x}"${x===d?' checked':''} aria-label="${long(x)}"><span>${D(x).toLocaleDateString('es',{weekday:'short'})}<b>${D(x).getDate()}</b></span></label>`).join('')}</div>
+  <div class="pre">${PRE.map(p=>`<button type="button" data-a="pre" data-s="${p[1]}" data-e="${p[2]}">${p[0]}</button>`).join('')}</div>
+  <div class="time"><label>Desde<input type="time" id="fs" required value="${hm(s)}"></label><label>Hasta<input type="time" id="fe" required value="${hm(e)}"></label></div>
+  <label class="chk"><input type="checkbox" id="rep"><span>Repetir también las próximas 4 semanas</span></label>${i==null?'':`<button type="button" data-a="delrange" data-d="${d}" data-v="${i}">Eliminar</button>`}`,()=>{
+  const to=[...document.querySelectorAll('[name=dd]:checked')].map(x=>x.value);if(!to.length)return'Marca al menos un día.';
+  const x=range($('fs').value,$('fe').value),dias={},old={},get=q=>{if(!dias[q]){old[q]=raw(S.me,q);dias[q]=raw(S.me,q).filter((_,k)=>!(q===d&&k===i))}return dias[q]};if(i!=null)get(d);
+  for(const t of to)for(let k=0;k<=($('rep').checked?4:0);k++){const q=shift(t,7*k);dias[q]=merge([...get(q).map(v=>[...v]),[...x]])}return send('guardar_libre',{dias},'Tiempo libre guardado.',old)})}
+
+const by_=x=>x.by||'yo';
+function evCard(x){const g=S.groups.find(g=>g.id===x.g);if(!g)return'';const by=k=>g.members.filter(p=>x.rsvp[p]===k),no=g.members.filter(p=>!x.rsvp[p]);
+  return `<article class="card" id="e${x.id}"><div class="row sp"><span class="tag ${x.ok?'conf':'vote'}">${x.ok?'Confirmada':'En votación'}</span><span class="s">${esc(g.name)}</span></div><h2>${esc(x.name)}</h2><p>${long(x.date)}, ${hm(x.s)} – ${hm(x.e)}</p><p class="s">${by_(x)===S.me?'La propones tú':'Propone '+esc(nm(by_(x)))}. ${started(x)?'Votación cerrada':'Se vota hasta que empiece'}.</p>
+  <div class="cnt"><span class="yes"><b>${by('si').length}</b>Van</span><span class="may"><b>${by('quiza').length}</b>Quizás</span><span class="nop"><b>${by('no').length}</b>No van</span><span><b>${no.length}</b>Faltan</span></div>
+  <details><summary>Ver quién</summary><p class="s">${Object.keys(RS).filter(k=>by(k).length).map(k=>RS[k]+': '+esc(names(by(k)))).concat(no.length?'Sin contestar: '+esc(names(no)):[]).join('<br>')}</p></details>
+  ${started(x)?'':`<div class="row">${Object.entries(RS).map(([k,v])=>`<button id="${x.id+k}" class="${{si:'yes',quiza:'may',no:'nop'}[k]}" data-a="rsvp" data-i="${x.id}" data-v="${k}" aria-pressed="${x.rsvp[S.me]===k}">${v}</button>`).join('')}</div>`}
+  <div class="row">${by_(x)===S.me&&!x.ok&&!started(x)?`<button class="go" data-a="ok" data-i="${x.id}">Confirmar quedada</button>`:''}<button data-a="copyev" data-i="${x.id}">Copiar para WhatsApp</button>${by_(x)===S.me?`<button class="txt" data-a="delev" data-i="${x.id}">Cancelar quedada</button>`:''}</div></article>`}
+
+function render(){const f=document.activeElement?.id,g=G();if(!g)V.view='me';
+  $('acc').hidden=false;$('acc').textContent=S.myname;
+  $('nav').innerHTML=`<button id="nme" data-a="view" data-v="me" aria-pressed="${!g}">Mi calendario</button>`+S.groups.map(k=>`<button id="n${k.id}" data-a="view" data-v="${k.id}" aria-pressed="${k===g}">${esc(k.name)}</button>`).join('')+'<button data-a="newgroup">+ Grupo</button>';
+  let h;
+  if(!g){const up=S.events.filter(x=>live(x)&&S.groups.find(k=>k.id===x.g)?.members.includes(S.me)).sort((a,b)=>(a.date+hm(a.s)).localeCompare(b.date+hm(b.s)));
+    h=`<div class="row sp" style="margin-bottom:16px"><div><h2>Tu tiempo libre</h2><p class="s">Toca el calendario a la hora que puedas. Vale para todos tus grupos.</p></div>${ADD}</div>${calendar()}<section class="st" style="margin-top:32px"><h2>Próximas quedadas de todos tus grupos</h2>${up.length?`<div class="plans">${up.map(evCard).join('')}</div>`:`<p class="s">${S.groups.length?'Entra en un grupo y propón la primera.':'Crea tu primer grupo con el botón + Grupo.'}</p>`}</section>`}
+  else{const mis=missing(g),L=lists(g,V.day),best=slots(g,60).filter((m,i,l)=>l.findIndex(x=>x.date===m.date)===i).slice(0,3),evs=S.events.filter(x=>x.g===g.id&&x.date>=day(-7)).sort((a,b)=>a.date.localeCompare(b.date));
+    const yes=g.members.filter(p=>L[p].length),nope=g.members.filter(p=>!L[p].length),N=g.members.length;
+    h=`<div class="row sp" style="margin-bottom:20px"><div><h2>${esc(g.name)}</h2><p class="s">${N===1?'De momento estás tú. Pulsa Invitar y pasa el enlace.':`${N} personas. ${N-mis.length} con horas apuntadas. Con ${quo(g)} ya quedáis.`}</p></div><div class="row">${ADD}<button data-a="invite">Invitar</button><button data-a="editgroup">Ajustes</button></div></div>
+    ${evs.length?`<section class="st" style="margin-bottom:28px"><h2>Quedadas</h2><div class="plans">${evs.map(evCard).join('')}</div></section>`:''}
+    <div class="two"><div class="st"><div><h2>¿Cuándo os cuadra?</h2><p class="s">El número es cuánta gente puede. Toca un hueco verde para proponer quedada.</p></div>${calendar(g)}</div><div class="st">
+    <section class="card"><h2>Mejores huecos</h2>${best.length?best.map(m=>`<div class="row sp li"><span><b>${D(m.date).toLocaleDateString('es',{weekday:'long',day:'numeric'})}, ${hm(m.s)} – ${hm(m.e)}</b><br><span class="s">${m.who.length===N?'Podéis todos':`Podéis ${m.who.length} de ${N}`}</span></span><button class="go" data-a="propose" data-d="${m.date}" data-s="${m.s}" data-e="${m.e}">Proponer</button></div>`).join(''):`<p class="s">Aún no hay una hora en la que podáis ${quo(g)}. Faltan horas por apuntar o hay que bajar el mínimo en Ajustes.</p>`}</section>
+    ${mis.length?`<section class="card"><h3>${mis.length===1?'Falta 1 persona':`Faltan ${mis.length} personas`} por apuntar horas</h3><p class="s">${esc(few(mis))}</p><button data-a="nudge">Copiar recordatorio para WhatsApp</button></section>`:''}
+    <section class="card"><h2>${long(V.day)}</h2>${yes.length?yes.map(p=>`<div class="row sp"><b>${esc(nm(p))}</b><span class="s">${L[p].map(x=>hm(x[0])+' – '+hm(x[1])).join(', ')}</span></div>`).join(''):''}${nope.length?`<p class="s">Sin hueco: ${esc(few(nope))}</p>`:''}</section></div></div>`}
+  if(!store('cuadra-guardado'))h=`<section class="card" style="margin-bottom:24px"><h3>Guarda tu enlace personal</h3><p>Sirve para volver a entrar si cambias de móvil o el navegador te olvida. Mándatelo a ti por WhatsApp y no lo compartas: quien lo tenga entra como tú.</p><div class="row"><button class="go" data-a="copyme">Copiar mi enlace</button><button class="txt" data-a="saved">Ya lo tengo</button></div></section>`+h;
+  $('app').innerHTML=h;if(f)$(f)?.focus()}
+
+// Pantalla de entrada: invitación a un grupo o primera visita.
+async function welcome(code,err=''){let inv=null;if(code)try{inv=await rpc('ver_invitacion',{codigo:code});if(!inv)err='Este enlace ya no sirve. Pide uno nuevo al grupo.'}catch(e){err=e.message}
+  $('acc').hidden=true;$('nav').innerHTML='';
+  $('app').innerHTML=`<form id="hello" class="card" style="max-width:480px;margin:24px auto"><h2>${inv?`Te invitan a ${esc(inv.name)}`:'¿Cuándo os cuadra?'}</h2><p>${inv?`Ya hay ${inv.n} ${inv.n===1?"persona":"personas"}. Pon tu nombre, apunta cuándo estás libre y se verá cuándo podéis quedar.`:'Apuntad vuestro tiempo libre y Cuadra os dice cuándo podéis quedar. Sin registro.'}</p>
+  ${S?'':'<label>Tu nombre<input id="hn" required maxlength="40" autocomplete="given-name"></label>'}<p id="herr" role="alert" style="color:var(--hot)">${esc(err)}</p><button class="go">${inv?'Entrar en el grupo':'Empezar'}</button>
+  ${S?'':'<details><summary>Ya usaba Cuadra</summary><label>Pega tu enlace personal<input id="hl"></label><button type="button" data-a="back" style="margin-top:8px">Recuperar mi cuenta</button></details>'}</form>`;
+  $('hello').onsubmit=async e=>{e.preventDefault();e.stopPropagation();const b=e.submitter;b.disabled=true;try{
+    if(!S){K=await rpc('registrar',{nombre:$('hn').value});store(KEY,K);store('cuadra-guardado',null);take(await rpc('estado',{clave:K}))}
+    if(inv){take(await rpc('entrar_grupo',{clave:K,codigo:code}));V.view=S.groups.find(g=>g.code===code)?.id||'me'}
+    history.replaceState(null,'',base());render()}catch(x){$('herr').textContent=x.message;b.disabled=false}}}
+
+function toast(t,u){undo=u;$('toast').hidden=false;$('toast').innerHTML=esc(t)+(u?'<button class="txt" data-a="undo">Deshacer</button>':'<span style="padding:8px"></span>');clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
+const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Copiado. Pégalo en WhatsApp.'),()=>ask('Copia este texto',`<textarea id="cp" rows="7" style="width:100%;font:inherit" readonly>${esc(t)}</textarea>`,()=>{},'Cerrar'));
+let onok,oninp;function ask(title,body,fn,ok='Guardar'){onok=fn;oninp=null;$('frm').innerHTML=`<h2>${title}</h2>${body}<p id="err" role="alert" style="color:var(--hot)"></p><div class="row"><button class="go">${ok}</button><button type="button" data-a="close">Cerrar</button></div>`;if(!$('dlg').open)$('dlg').showModal()}
+const opt=(o,v)=>o.map(([k,t])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`).join('');
+function askGroup(g){const own=!g||g.owner===S.me;
+  ask(g?esc(g.name):'Nuevo grupo',`${own?`<label>Nombre del grupo<input id="fn" required maxlength="40" value="${esc(g?.name||'')}"></label><label>Mínimo de personas para quedar<input id="fq" type="number" min="2" max="200" required value="${g?.min||2}"></label>`:'<p class="s">Solo quien creó el grupo puede cambiar el nombre y el mínimo.</p>'}
+  ${g?`<details><summary>${g.members.length} personas</summary>${g.members.map(p=>`<div class="row sp"><span>${esc(nm(p))}</span>${own&&p!==S.me?`<button type="button" data-a="kick" data-i="${p}">Sacar</button>`:''}</div>`).join('')}</details><button type="button" data-a="leave">Salir del grupo</button>`:''}`,async()=>{
+  if(!own)return;const nombre=$('fn').value.trim(),minimo=+$('fq').value;if(!nombre)return'Escribe un nombre.';
+  if(g)return send('editar_grupo',{grupo:g.id,nombre,minimo},'Grupo actualizado.');
+  const had=S.groups.map(x=>x.id);await send('crear_grupo',{nombre,minimo});V.view=S.groups.find(x=>!had.includes(x.id)).id;render();toast('Grupo creado. Pulsa Invitar para pasar el enlace.')},own?'Guardar':'Vale')}
+const sure=(t,b,fn,ok)=>ask(t,`<p>${b}</p>`,fn,ok);
+function askEvent(d){const g=G();ask('Proponer quedada',`<label>¿Qué hacemos? (opcional)<input id="fn" maxlength="80" placeholder="Cenar, bolera, por decidir"></label><label>Día<input type="date" id="fd" required min="${day(0)}" value="${d.d}"></label><div class="time"><label>Desde<input type="time" id="fs" required value="${hm(+d.s)}"></label><label>Hasta<input type="time" id="fe" required value="${hm(+d.e)}"></label></div><p id="fw" role="status"></p>`,()=>{
+  const [s,e]=range($('fs').value,$('fe').value);if(started({date:$('fd').value,s}))return'Esa hora ya ha pasado.';return send('proponer',{grupo:g.id,nombre:$('fn').value,dia:$('fd').value,desde:s,hasta:e},'Propuesta creada. Ya podéis votar.')},'Proponer');
+  oninp=()=>{if(!$('fd').value||!$('fs').value||!$('fe').value)return;const w=can(g,$('fd').value,...range($('fs').value,$('fe').value)),n=w.length,N=g.members.length;$('fw').textContent=n?`Podéis ${n} de ${N} todo el rato: ${few(w)}.`:'Nadie tiene libre todo ese rato.';$('fw').style.cssText='font-weight:500;color:var(--'+(n>=quo(g)?'ok':'hot')+')'};oninp()}
+
+const act={
+ view:d=>{V.view=d.v;refresh()},day:d=>{V.day=d.v},week:d=>{V.week=Math.max(0,V.week+ +d.v);V.day=day(V.week*7)},
+ tap:()=>1,add:d=>(askFree(d.v||V.day,1080,1320),1),edit:d=>{const x=raw(S.me,d.d)[+d.i];askFree(d.d,x[0],x[1],+d.i);return 1},pre:d=>{$('fs').value=d.s;$('fe').value=d.e;return 1},
+ delrange:d=>{$('dlg').close();const o=raw(S.me,d.d);return run('guardar_libre',{dias:{[d.d]:o.filter((_,k)=>k!==+d.v)}},'Tiempo libre eliminado.',{[d.d]:o})},
+ newgroup:()=>(askGroup(),1),editgroup:()=>(askGroup(G()),1),
+ invite:()=>{const g=G();copy(`Apunta cuándo puedes quedar en "${g.name}". Se tarda medio minuto y no hay que instalar nada:\n${invite(g)}`);return 1},
+ leave:()=>{const g=G();sure('¿Salir del grupo?','Se borrarán tus votos y tus propuestas sin confirmar.',()=>send('quitar_miembro',{grupo:g.id,persona:S.me},'Has salido del grupo.'),'Salir');return 1},
+ kick:d=>{const g=G();sure(`¿Sacar a ${esc(nm(d.i))}?`,'El enlace de invitación cambiará, así que el anterior dejará de servir.',()=>send('quitar_miembro',{grupo:g.id,persona:d.i},'Ya no está en el grupo.'),'Sacar');return 1},
+ account:()=>{ask(esc(S.myname),'<p>Con tu enlace personal entras como tú en cualquier móvil u ordenador. No lo compartas.</p><button type="button" data-a="copyme">Copiar mi enlace personal</button>',()=>{},'Vale');return 1},
+ copyme:()=>{$('dlg').close();store('cuadra-guardado','1');render();copy(mine());return 1},saved:()=>{store('cuadra-guardado','1')},
+ back:()=>{const k=$('hl').value.split('#yo=')[1]?.trim();if(k){location.hash='yo='+k;location.reload()}else $('herr').textContent='Ese enlace no parece un enlace personal.';return 1},
+ propose:d=>(askEvent(d),1),
+ // Al tocar un tramo se amplía a todo el rato en que esas mismas personas siguen libres.
+ pick:d=>{const g=G(),w=can(g,d.d,+d.s,+d.e).map(p=>free(p,d.d).find(x=>x[0]<=+d.s&&x[1]>=+d.e));V.day=d.d;render();askEvent({d:d.d,s:Math.max(...w.map(x=>x[0])),e:Math.min(...w.map(x=>x[1]))});return 1},
+ goto:d=>{$('e'+d.i)?.scrollIntoView({behavior:'smooth',block:'start'});return 1},rsvp:d=>run('votar',{quedada:d.i,voto:d.v}),
+ ok:d=>run('confirmar',{quedada:d.i},'Quedada confirmada. Ese rato ya no sale libre en otros grupos.'),
+ delev:d=>{sure('¿Cancelar la quedada?','Desaparecerá para todo el grupo, con sus votos.',()=>send('cancelar',{quedada:d.i},'Quedada cancelada.'),'Cancelar quedada');return 1},
+ copyev:d=>{const x=S.events.find(x=>x.id===d.i);copy(`${x.ok?'Quedada confirmada':'¿Quedamos?'}: ${x.name}\n${long(x.date)}, de ${hm(x.s)} a ${hm(x.e)}\n${x.ok?'¡Nos vemos!':'Vota si vienes:'}\n${invite(S.groups.find(g=>g.id===x.g))}`);return 1},
+ nudge:()=>{const g=G(),m=missing(g).filter(p=>p!==S.me);copy(`${m.length?names(m)+': f':'F'}altan horas para cuadrar "${g.name}". Apunta cuándo puedes:\n${invite(g)}`);return 1},
+undo:()=>{$('toast').hidden=true;return run('guardar_libre',{dias:undo},'Deshecho.')},close:()=>($('dlg').close(),1)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!act[b.dataset.a](b.dataset))render()});
+$('frm').addEventListener('input',()=>oninp?.());
+$('frm').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;$('err').textContent='';try{const m=await onok();if(m)$('err').textContent=m;else $('dlg').close()}catch(x){$('err').textContent=x.message}if(b)b.disabled=false});
+// Tocar crea 2 horas desde ese punto; con el ratón se puede arrastrar para marcar el tramo.
+let drag;const at=(c,y)=>{const b=c.getBoundingClientRect();return Math.round((+c.dataset.lo+(y-b.top)/b.height*c.dataset.h)/30)*30};
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-a=tap]');drag=c&&e.target===c&&e.pointerType==='mouse'?{c,y:e.clientY}:null});
+document.addEventListener('pointermove',e=>{if(!drag||Math.abs(e.clientY-drag.y)<12)return;let g=drag.c.querySelector('.gh');if(!g){g=document.createElement('i');g.className='gh';drag.c.append(g)}const b=drag.c.getBoundingClientRect(),a=Math.min(drag.y,e.clientY)-b.top;g.style.cssText=`top:${a}px;height:${Math.abs(e.clientY-drag.y)}px`});
+document.addEventListener('pointerup',()=>document.querySelector('.gh')?.remove());
+document.addEventListener('click',e=>{const c=e.target.closest('[data-a]');if(c?.dataset.a!=='tap')return;let s=at(c,e.clientY),t;const y=drag?.c===c?drag.y:e.clientY;if(Math.abs(e.clientY-y)>=12){t=Math.max(s,at(c,y));s=Math.min(s,at(c,y));if(t===s)t+=30}else{s=Math.floor(s/60)*60;t=s+120}askFree(c.dataset.v,s,t)});
+// Trae los cambios de los demás cada 25 segundos y al volver a la pestaña.
+async function refresh(){if(!S||!K||busy||document.hidden||$('dlg').open||$('hello'))return;const old=JSON.stringify(S);try{const s=await rpc('estado',{clave:K});if(busy||$('dlg').open)return;take(s);if(JSON.stringify(S)!==old)render()}catch{}}
+setInterval(refresh,25000);document.addEventListener('visibilitychange',refresh);
+
+async function start(){const h=new URLSearchParams(location.hash.slice(1)),code=h.get('g'),me=h.get('yo');K=store(KEY)||'';
+  if(typeof CONFIG==='undefined'||!CONFIG.url.startsWith('https://')||CONFIG.key.includes('PEGA'))return void($('app').textContent='Falta rellenar config.js con los datos de tu proyecto de Supabase.');
+  if(CONFIG.key.startsWith('sb_secret_'))return void($('app').textContent='En config.js has puesto la clave secreta. Cámbiala por la publicable (sb_publishable_) y borra la secreta en Supabase.');
+  $('app').textContent='Cargando...';
+  if(me){history.replaceState(null,'',base());if(K&&K!==me){try{take(await rpc('estado',{clave:me}));const s=S;sure('¿Cambiar de cuenta?',`Este enlace es de ${esc(s.myname)}. Si sigues, este móvil dejará de usar tu cuenta actual.`,()=>{K=me;store(KEY,K);store('cuadra-guardado','1');location.reload()},'Cambiar')}catch{}}else{K=me;store(KEY,K);store('cuadra-guardado','1')}}
+  if(!K)return welcome(code);
+  try{take(await rpc('estado',{clave:K}))}catch(e){if(!e.message.startsWith('Clave')){$('app').innerHTML=`<p>${esc(e.message)}</p><button class="go" data-a="reload">Reintentar</button>`;return}K='';S=null;return welcome(code,e.message)}
+  const g=S.groups.find(x=>x.code===code);if(code&&!g)return welcome(code);
+  if(code)history.replaceState(null,'',base());if(g)V.view=g.id;else if(S.groups.length===1)V.view=S.groups[0].id;render()}
+act.reload=()=>{location.reload();return 1};addEventListener('hashchange',()=>{if(/^#(g|yo)=/.test(location.hash))location.reload()});start();
+}
+</script></body></html>
