@@ -45,14 +45,16 @@ main{padding-block:22px 90px}.two{display:grid;gap:24px}@media(min-width:860px){
 .top{background:var(--blue);color:var(--on)}.top .s{color:inherit}.top .go{background:var(--bg);color:var(--blue)}
 .time{display:grid;grid-template-columns:1fr 1fr;gap:8px}.time button{grid-column:1/-1}
 .bar{display:flex;height:14px;border-radius:9px;overflow:hidden;background:var(--bg)}
+/* En el móvil, el botón de añadir horas se queda fijo abajo, a mano del pulgar. */
+@media(max-width:859px){#plus{position:fixed;z-index:3;inset:auto 16px 14px;min-height:54px;font-size:17px;border-radius:16px;box-shadow:0 6px 24px #0006}main:has(#plus){padding-bottom:110px}main:has(#plus)~#toast{bottom:80px}}
 dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(440px,calc(100vw - 24px));padding:20px}@media(max-width:600px){dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;padding-bottom:28px}}
 .col button{position:absolute;inset-inline:2px;min-height:0;padding:2px 0;border:0;border-radius:8px;background:var(--ok);color:var(--okt);font-size:13px;line-height:1.2;overflow:hidden;display:grid;place-content:center}
 .col i.gh{background:var(--ok);opacity:.6;border-radius:8px;pointer-events:none}
 .col button.seg{inset-inline:0;border-radius:0;border-bottom:1px solid var(--bg);font-weight:700;font-size:15px;color:var(--ink)}
 .col button.ev{z-index:1;border-radius:7px;background:var(--blue);color:var(--on);border:2px solid var(--bg);overflow-wrap:anywhere;font-weight:500;line-height:1.1}.col button.ev.vote{background:var(--sun);color:#1b1b3a;border:2px dashed #1b1b3a}
 .col[data-a=tap] button.ev{left:11px}
-.yes[aria-pressed=true],.cnt .yes{background:var(--ok);color:var(--okt);border-color:transparent}.may[aria-pressed=true],.cnt .may{background:var(--sun);color:#1b1b3a;border-color:transparent}.nop[aria-pressed=true],.cnt .nop{background:var(--hot);color:var(--on);border-color:transparent}
-.cnt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:13px}.cnt span{border-radius:10px;padding:6px 2px;background:var(--bg)}.cnt b{display:block;font-size:21px;line-height:1.1}
+.yes[aria-pressed=true]{background:var(--ok);color:var(--okt);border-color:transparent}.may[aria-pressed=true]{background:var(--sun);color:#1b1b3a;border-color:transparent}.nop[aria-pressed=true]{background:var(--hot);color:var(--on);border-color:transparent}
+.ev1{gap:8px;padding:12px 14px}.ev1 h3{font-size:19px;line-height:1.25;overflow-wrap:anywhere}.ev1 summary{padding-block:4px}.dots{min-width:44px;padding:0;border:0;background:none;font-size:24px;line-height:1;margin:-4px -8px -4px 0}.vote3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.vote3 button{padding-inline:4px;font-size:15px}.vote3 b{font-weight:700;margin-left:2px}.vote3 :disabled{cursor:default}
 .tag.vote{background:var(--sun);color:#1b1b3a}.tag.conf{background:var(--blue);color:var(--on)}summary{cursor:pointer;padding-block:8px;color:var(--soft);font-size:14px}article{scroll-margin-top:16px}
 .li{border-top:1px solid var(--line);padding-top:10px;flex-wrap:nowrap}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.days label{position:relative;display:block}.days input{position:absolute;inset:0;opacity:0;height:100%;min-height:0;cursor:pointer}
@@ -154,11 +156,12 @@ function askFree(d,s,e,i){const g=G(),others=i==null?S.groups.filter(k=>k!==g):[
 
 const by_=x=>x.by||'yo';
 function evCard(x){const g=S.groups.find(g=>g.id===x.g);if(!g)return'';const by=k=>g.members.filter(p=>x.rsvp[p]===k),no=g.members.filter(p=>!x.rsvp[p]);
-  return `<article class="card" id="e${x.id}"><div class="row sp"><span class="tag ${x.ok?'conf':'vote'}">${x.ok?'Confirmada':started(x)?'No se confirmó':'En votación'}</span><span class="s">${esc(g.name)}</span></div><h2>${esc(x.name)}</h2><p>${long(x.date)}, ${hm(x.s)} – ${hm(x.e)}</p><p class="s">${by_(x)===S.me?'La propones tú':'Propone '+esc(S.people[by_(x)]||'alguien que ya no está')}. ${started(x)?'Votación cerrada':'Se vota hasta que empiece'}.</p>
-  <div class="cnt"><span class="yes"><b>${by('si').length}</b>Van</span><span class="may"><b>${by('quiza').length}</b>Quizás</span><span class="nop"><b>${by('no').length}</b>No van</span><span><b>${no.length}</b>Faltan</span></div>
-  <details><summary>Ver quién</summary><p class="s">${Object.keys(RS).filter(k=>by(k).length).map(k=>RS[k]+': '+esc(names(by(k)))).concat(no.length?'Sin contestar: '+esc(names(no)):[]).join('<br>')}</p></details>
-  ${started(x)?'':`<div class="row">${Object.entries(RS).map(([k,v])=>`<button id="${x.id+k}" class="${{si:'yes',quiza:'may',no:'nop'}[k]}" data-a="rsvp" data-i="${x.id}" data-v="${k}" aria-pressed="${x.rsvp[S.me]===k}">${v}</button>`).join('')}</div>`}
-  <div class="row">${by_(x)===S.me&&!x.ok&&!started(x)?`<button class="go" data-a="ok" data-i="${x.id}">Confirmar quedada</button>`:''}<button data-a="copyev" data-i="${x.id}">Copiar para WhatsApp</button>${by_(x)===S.me?`<button class="txt" data-a="delev" data-i="${x.id}">Cancelar quedada</button>`:''}</div></article>`}
+  const v=(k,c)=>`<button id="${x.id+k}" class="${c}" data-a="rsvp" data-i="${x.id}" data-v="${k}" aria-pressed="${x.rsvp[S.me]===k}"${started(x)?' disabled':''}>${RS[k]} <b>${by(k).length}</b></button>`,mia=by_(x)===S.me;
+  return `<article class="card ev1" id="e${x.id}"><div class="row sp"><div class="row"><span class="tag ${x.ok?'conf':'vote'}">${x.ok?'Confirmada':started(x)?'No se confirmó':'En votación'}</span>${G()?'':`<span class="s">${esc(g.name)}</span>`}</div><button class="dots" data-a="more" data-i="${x.id}" aria-label="Más opciones de ${esc(x.name)}">⋯</button></div>
+  <div><h3>${esc(x.name)}</h3><p>${long(x.date)}, ${hm(x.s)} – ${hm(x.e)}</p></div>
+  <div class="vote3">${v('si','yes')}${v('quiza','may')}${v('no','nop')}</div>
+  ${mia&&!x.ok&&!started(x)?`<button class="go" data-a="ok" data-i="${x.id}">Confirmar quedada</button>`:''}
+  <details><summary>${no.length?`${no.length===1?'Falta 1':`Faltan ${no.length}`} por contestar`:'Habéis contestado todos'}. Ver quién</summary><p class="s">${[mia?'La propones tú':'Propone '+esc(S.people[by_(x)]||'alguien que ya no está')].concat(Object.keys(RS).filter(k=>by(k).length).map(k=>RS[k]+': '+esc(names(by(k)))),no.length?'Sin contestar: '+esc(names(no)):[]).join('<br>')}</p></details></article>`}
 
 function render(){const f=document.activeElement?.id,g=G();if(!g)V.view='me';
   $('acc').hidden=$('mb').hidden=false;$('acc').textContent=S.myname;
@@ -172,7 +175,7 @@ function render(){const f=document.activeElement?.id,g=G();if(!g)V.view='me';
     ${evs.length?`<section class="st" style="margin-bottom:28px"><h2>Quedadas</h2><div class="plans">${evs.map(evCard).join('')}</div></section>`:''}
     <div class="two"><div class="st"><h2>¿Cuándo os cuadra?</h2><div class="seg2"><button id="tm" data-a="mode" data-v="1" aria-pressed="${V.mine}">Mis horas</button><button id="tg" data-a="mode" data-v="" aria-pressed="${!V.mine}">Todo el grupo</button></div><p class="s">${V.mine?'Toca a la hora que puedas quedar. Toca una franja verde para cambiarla o borrarla. Solo cuenta en este grupo.':'El número es cuánta gente puede. Toca un hueco verde para proponer quedada.'}</p>${calendar(g,V.mine)}</div><div class="st">
     <section class="card"><h2>Mejores huecos</h2>${best.length?best.map(m=>`<div class="row sp li"><span><b>${D(m.date).toLocaleDateString('es',{weekday:'long',day:'numeric'})}, ${hm(m.s)} – ${hm(m.e)}</b><br><span class="s">${m.who.length===N?'Podéis todos':`Podéis ${m.who.length} de ${N}`}</span></span><button class="go" data-a="propose" data-d="${m.date}" data-s="${m.s}" data-e="${m.e}">Proponer</button></div>`).join(''):`<p class="s">Aún no hay una hora en la que podáis ${quo(g)}. Faltan horas por apuntar o hay que bajar el mínimo en Ajustes.</p>`}</section>
-    ${mis.length?`<section class="card"><h3>${mis.length===1?'Falta 1 persona':`Faltan ${mis.length} personas`} por apuntar horas</h3><p class="s">${esc(few(mis))}</p><button data-a="nudge">Copiar recordatorio para WhatsApp</button></section>`:''}
+    ${mis.length?`<section class="card"><h3>${mis.length===1?'Falta 1 persona':`Faltan ${mis.length} personas`} por apuntar horas</h3><p class="s">${esc(few(mis))}</p><button data-a="nudge">Enviar recordatorio</button></section>`:''}
     <section class="card"><h2>${long(V.day)}</h2>${yes.length?yes.map(p=>`<div class="row sp"><b>${esc(nm(p))}</b><span class="s">${L[p].map(x=>hm(x[0])+' – '+hm(x[1])).join(', ')}</span></div>`).join(''):''}${nope.length?`<p class="s">Sin hueco: ${esc(few(nope))}</p>`:''}</section></div></div>`}
   // El aviso del enlace personal espera a que hayas hecho algo que merezca la pena guardar.
   if(!store('cuadra-guardado')&&(Object.values(S.avail).some(a=>Object.keys(a[S.me]||{}).length)||S.events.some(x=>x.rsvp[S.me])))h=`<section class="card" style="margin-bottom:24px"><h3>Guarda tu enlace personal</h3><p>Sirve para volver a entrar si cambias de móvil o el navegador te olvida. Mándatelo a ti por WhatsApp y no lo compartas: quien lo tenga entra como tú.</p><div class="row"><button class="go" data-a="copyme">Copiar mi enlace</button><button class="txt" data-a="saved">Ya lo tengo</button></div></section>`+h;
@@ -191,7 +194,9 @@ async function welcome(code,err=''){let inv=null;if(code)try{inv=await rpc('ver_
 
 function toast(t,u){undo=u;$('toast').hidden=false;$('toast').innerHTML=esc(t)+(u?'<button class="txt" data-a="undo">Deshacer</button>':'<span style="padding:8px"></span>');clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
 const copy=t=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado. Pégalo en WhatsApp.'),()=>ask('Copia este texto',`<textarea id="cp" rows="7" style="width:100%;font:inherit" readonly>${esc(t)}</textarea>`,()=>{},'Cerrar'));
-let onok,oninp;function ask(title,body,fn,ok='Guardar'){onok=fn;oninp=null;$('frm').innerHTML=`<h2>${title}</h2>${body}<p id="err" role="alert" style="color:var(--hot)"></p><div class="row"><button class="go">${ok}</button><button type="button" data-a="close">Cerrar</button></div>`;if(!$('dlg').open)$('dlg').showModal()}
+// En el móvil abre el menú de compartir (WhatsApp y demás). En el ordenador, o si no se puede, copia el texto.
+const share=t=>navigator.share&&matchMedia('(pointer:coarse)').matches?navigator.share({text:t}).catch(e=>{if(e.name!=='AbortError')copy(t)}):copy(t);
+let onok,oninp;function ask(title,body,fn,ok='Guardar'){onok=fn;oninp=null;$('frm').innerHTML=`<h2>${title}</h2>${body}<p id="err" role="alert" style="color:var(--hot)"></p><div class="row">${ok?`<button class="go">${ok}</button>`:''}<button type="button" data-a="close">Cerrar</button></div>`;if(!$('dlg').open)$('dlg').showModal()}
 const opt=(o,v)=>o.map(([k,t])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`).join('');
 function askGroup(g){const own=!g||g.owner===S.me;
   ask(g?esc(g.name):'Nuevo grupo',`${own?`<label>Nombre del grupo<input id="fn" required maxlength="40" value="${esc(g?.name||'')}"></label><label>Mínimo de personas para quedar<input id="fq" type="number" min="2" max="200" required value="${g?.min||2}"></label>`:'<p class="s">Solo quien creó el grupo puede cambiar el nombre y el mínimo.</p>'}
@@ -211,7 +216,7 @@ const act={
  tap:()=>1,add:d=>(askFree(d.v||V.day,1080,1320),1),edit:d=>{const x=raw(G(),S.me,d.d)[+d.i];askFree(d.d,x[0],x[1],+d.i);return 1},pre:d=>{$('fs').value=d.s;$('fe').value=d.e;return 1},
  delrange:d=>{$('dlg').close();const g=G(),o=raw(g,S.me,d.d);return run('guardar_libre',{cambios:{[g.id]:{[d.d]:o.filter((_,k)=>k!==+d.v)}}},'Horas eliminadas.',{[g.id]:{[d.d]:o}})},
  newgroup:()=>(askGroup(),1),editgroup:()=>(askGroup(G()),1),
- invite:()=>{const g=G();copy(`Apunta cuándo puedes quedar en "${g.name}". Se tarda medio minuto y no hay que instalar nada:\n${invite(g)}`);return 1},
+ invite:()=>{const g=G();share(`Apunta cuándo puedes quedar en "${g.name}". Se tarda medio minuto y no hay que instalar nada:\n${invite(g)}`);return 1},
  leave:()=>{const g=G();sure('¿Salir del grupo?','Se borrarán tus horas en este grupo, tus votos y tus propuestas sin confirmar.',()=>send('quitar_miembro',{grupo:g.id,persona:S.me},'Has salido del grupo.'),'Salir');return 1},
  kick:d=>{const g=G();sure(`¿Sacar a ${esc(nm(d.i))}?`,'El enlace de invitación cambiará, así que el anterior dejará de servir.',()=>send('quitar_miembro',{grupo:g.id,persona:d.i},'Ya no está en el grupo.'),'Sacar');return 1},
  account:()=>{ask(esc(S.myname),'<p>Con tu enlace personal entras como tú en cualquier móvil u ordenador. No lo compartas.</p><button type="button" data-a="copyme">Copiar mi enlace personal</button>',()=>{},'Vale');return 1},
@@ -223,8 +228,9 @@ const act={
  goto:d=>{if(!$('e'+d.i)){V.view=S.events.find(x=>x.id===d.i).g;V.mine=false;render()}$('e'+d.i)?.scrollIntoView({behavior:'smooth',block:'start'});return 1},rsvp:d=>run('votar',{quedada:d.i,voto:d.v},!G()&&d.v==='no'?'Ya no sale aquí. Puedes cambiar el voto en el grupo.':''),
  ok:d=>run('confirmar',{quedada:d.i},'Quedada confirmada. Ese rato ya no sale libre en otros grupos.'),
  delev:d=>{sure('¿Cancelar la quedada?','Desaparecerá para todo el grupo, con sus votos.',()=>send('cancelar',{quedada:d.i},'Quedada cancelada.'),'Cancelar quedada');return 1},
- copyev:d=>{const x=S.events.find(x=>x.id===d.i);copy(`${x.ok?'Quedada confirmada':'¿Quedamos?'}: ${x.name}\n${long(x.date)}, de ${hm(x.s)} a ${hm(x.e)}\n${x.ok?'¡Nos vemos!':'Vota si vienes:'}\n${invite(S.groups.find(g=>g.id===x.g))}`);return 1},
- nudge:()=>{const g=G(),m=missing(g).filter(p=>p!==S.me);copy(`${m.length?names(m)+': f':'F'}altan horas para cuadrar "${g.name}". Apunta cuándo puedes:\n${invite(g)}`);return 1},
+ more:d=>{const x=S.events.find(x=>x.id===d.i);ask(esc(x.name),`<button type="button" data-a="copyev" data-i="${x.id}">Compartir en WhatsApp</button>${by_(x)===S.me?`<button type="button" data-a="delev" data-i="${x.id}" style="color:var(--hot)">Cancelar quedada</button>`:''}`,()=>{},'');return 1},
+ copyev:d=>{$('dlg').close();const x=S.events.find(x=>x.id===d.i);share(`${x.ok?'Quedada confirmada':'¿Quedamos?'}: ${x.name}\n${long(x.date)}, de ${hm(x.s)} a ${hm(x.e)}\n${x.ok?'¡Nos vemos!':'Vota si vienes:'}\n${invite(S.groups.find(g=>g.id===x.g))}`);return 1},
+ nudge:()=>{const g=G(),m=missing(g).filter(p=>p!==S.me);share(`${m.length?names(m)+': f':'F'}altan horas para cuadrar "${g.name}". Apunta cuándo puedes:\n${invite(g)}`);return 1},
 undo:()=>{$('toast').hidden=true;return run('guardar_libre',{cambios:undo},'Deshecho.')},close:()=>($('dlg').close(),1)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b?.closest('#nav'))menu(false);if(b&&!b.disabled&&!act[b.dataset.a](b.dataset))render()});
 // Con el menú abierto, tocar fuera solo lo cierra.
