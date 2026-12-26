@@ -74,9 +74,9 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 .gtop{display:flex;gap:8px;align-items:center;margin-bottom:18px}.gtop>div{flex:1}.gtop h2{overflow-wrap:anywhere}.gtop button{flex:none}.gtop .ppl{border:0;background:none;padding:0 12px 0 0;margin-bottom:-8px;color:var(--soft);font-size:15px;font-weight:400}.mem{display:grid;gap:4px;max-height:38vh;overflow-y:auto}.mem .row{flex-wrap:nowrap;min-height:44px}.mem span{overflow-wrap:anywhere}
 .card[hidden]{display:none}.pasos{margin:0;padding-left:22px;display:grid;gap:10px}.pasos svg{width:17px;vertical-align:-4px}
 .mygr{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:0 -4px 16px}.mygr button{flex:none;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* Casillas de dos semanas y día abierto */
+/* Casillas de cuatro semanas y día abierto */
 .cas{grid-template-columns:repeat(7,minmax(0,1fr))}.wd{text-align:center;font-size:13px;color:var(--soft)}
-.cal .cel{min-height:62px;padding:4px 0;display:grid;grid-template-rows:auto 1fr 8px;justify-items:center;background:var(--panel);border-color:transparent}.cel small{font-size:13px;line-height:1.2}.cal .cel b{font-size:21px;line-height:1.1;align-self:center}.cel.on{border:2.5px solid var(--ink)}
+.cal .cel{min-height:56px;padding:4px 0;display:grid;grid-template-rows:auto 1fr 8px;justify-items:center;background:var(--panel);border-color:transparent}.cel small{font-size:13px;line-height:1.2}.cal .cel b{font-size:21px;line-height:1.1;align-self:center}.cel.on{border:2.5px solid var(--ink)}
 .dot{display:flex;gap:3px}.dot i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1.5px var(--bg)}#sem{scroll-margin-top:10px}
 .dia{border:1.5px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px}.uno{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px}.uno .hrs,.uno .col{height:clamp(380px,52vh,520px)}
 .uno .col button.seg{font-weight:400;font-size:14px;text-align:left;place-content:start stretch;padding:2px 8px;border-radius:6px}.uno .seg span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uno .seg b{font-size:16px;margin-right:3px}.uno .seg .h{font-size:13px}
@@ -140,7 +140,7 @@ const started=x=>{const d=D(x.date);d.setHours(0,x.s,0,0);return d<=new Date()};
 function free(g,p,d){const cuts=S.events.filter(x=>x.ok&&['si','quiza'].includes(x.rsvp[p])).flatMap(x=>[-1,0,1].filter(k=>shift(d,k)===x.date).map(k=>[x.s+k*1440,x.e+k*1440]));
   if(d<day(0))return[];if(d===day(0)){const n=new Date();cuts.push([0,Math.ceil((n.getHours()*60+n.getMinutes())/15)*15])}return minus(raw(g,p,d),cuts)}
 const lists=(g,d,lo=0,hi=1800)=>Object.fromEntries(g.members.map(p=>[p,free(g,p,d).map(([s,e])=>[Math.max(s,lo),Math.min(e,hi)]).filter(x=>x[1]>x[0])]));
-function slots(g,mins,days=14){const out=[];for(let i=0;i<days;i++){const d=day(i);for(const m of matches(lists(g,d),mins))if(m.who.length>=quo(g)){const [date,s,e]=norm(d,m.s,m.e);out.push({...m,date,s,e})}}
+function slots(g,mins,days=28){const out=[];for(let i=0;i<days;i++){const d=day(i);for(const m of matches(lists(g,d),mins))if(m.who.length>=quo(g)){const [date,s,e]=norm(d,m.s,m.e);out.push({...m,date,s,e})}}
   return out.sort((a,b)=>b.who.length-a.who.length||a.date.localeCompare(b.date)||a.s-b.s)}
 const live=x=>x.date>=day(0);
 const quo=g=>Math.min(Math.max(2,g.members.length),g.min||Math.max(2,Math.ceil(g.members.length/2)));
@@ -149,10 +149,10 @@ const few=l=>l.length>5?names(l.slice(0,4))+' y '+(l.length-4)+' más':names(l);
 const around=(g,p,d)=>merge([-1,0,1].flatMap(k=>free(g,p,shift(d,k)).map(([s,e])=>[s+k*1440,e+k*1440])));
 const can=(g,d,s,e)=>g.members.filter(p=>around(g,p,d).some(x=>x[0]<=s&&x[1]>=e));
 // Quien ya va a una quedada confirmada del grupo no cuenta como pendiente: esa quedada pudo gastar su único hueco.
-const missing=g=>g.members.filter(p=>!S.events.some(x=>x.g===g.id&&x.ok&&live(x)&&['si','quiza'].includes(x.rsvp[p]))&&![...Array(14)].some((_,i)=>raw(g,p,day(i)).length));
+const missing=g=>g.members.filter(p=>!S.events.some(x=>x.g===g.id&&x.ok&&live(x)&&['si','quiza'].includes(x.rsvp[p]))&&![...Array(28)].some((_,i)=>raw(g,p,day(i)).length));
 
 // Barra de fechas con flechas. n = días que se ven.
-const bar=n=>{const f=k=>D(day(V.week*7+k)).toLocaleDateString('es',{day:'numeric',month:'short'}),w=n>7?'Dos semanas':'Semana';return `<div class="row sp"><button data-a="week" data-v="-1" id="wp" aria-label="${w} anterior${n>7?'es':''}"${V.week?'':' disabled style="opacity:.35"'}>←</button><b>${f(0)} – ${f(n-1)}</b><button data-a="week" data-v="1" id="wn" aria-label="${w} siguiente${n>7?'s':''}">→</button></div>`};
+const bar=n=>{const f=k=>D(day(V.week*7+k)).toLocaleDateString('es',{day:'numeric',month:'short'}),w=n>7?'Cuatro semanas':'Semana';return `<div class="row sp"><button data-a="week" data-v="-1" id="wp" aria-label="${w} anterior${n>7?'es':''}"${V.week?'':' disabled style="opacity:.35"'}>←</button><b>${f(0)} – ${f(n-1)}</b><button data-a="week" data-v="1" id="wn" aria-label="${w} siguiente${n>7?'s':''}">→</button></div>`};
 const key=l=>`<div class="key">${l.concat([['var(--sun)','En votación'],['var(--blue)','Confirmada']]).map(k=>`<span><i style="background:${k[0]}"></i>${k[1]}</span>`).join('')}</div>`;
 // Horas que se pintan: de 9 a 24, y más si hace falta. Devuelve la columna de horas y la posición de cada tramo.
 function scale(t){const lo=Math.floor(Math.min(540,...t.map(x=>x[0]))/60)*60,hi=Math.ceil(Math.max(1440,...t.map(x=>x[1]))/60)*60,H=hi-lo;let h='';
@@ -171,9 +171,9 @@ function calendar(g){const ds=[...Array(7)].map((_,i)=>day(V.week*7+i));
 
 // Verde más intenso cuanta más gente puede.
 const tone=(g,n)=>{const N=g.members.length,Q=quo(g);return n===N?'background:var(--ok);color:var(--okt)':`background:color-mix(in srgb,var(--ok) ${Math.round(n>=Q?42+(n-Q)/Math.max(1,N-Q)*14:10+n/Q*14)}%,var(--panel))`};
-// Dos semanas del grupo en casillas. El número es la gente que coincide al menos una hora seguida.
-function weeks(g){const N=g.members.length,Q=quo(g),ds=[...Array(14)].map((_,i)=>day(V.week*7+i));
-  return `<div class="st" id="sem">${bar(14)}<div class="cal cas">${ds.slice(0,7).map(d=>`<div class="wd" aria-hidden="true">${D(d).toLocaleDateString('es',{weekday:'short'})}</div>`).join('')}
+// Cuatro semanas del grupo en casillas. El número es la gente que coincide al menos una hora seguida.
+function weeks(g){const N=g.members.length,Q=quo(g),ds=[...Array(28)].map((_,i)=>day(V.week*7+i));
+  return `<div class="st" id="sem">${bar(28)}<div class="cal cas">${ds.slice(0,7).map(d=>`<div class="wd" aria-hidden="true">${D(d).toLocaleDateString('es',{weekday:'short'})}</div>`).join('')}
   ${ds.map(d=>{const n=matches(lists(g,d),60)[0]?.who.length||0,ev=S.events.filter(x=>x.g===g.id&&x.date===d),on=V.open&&d===V.day,num=D(d).getDate();
     return `<button class="d cel${on?' on':''}" id="d${d}" data-a="day" data-v="${d}" aria-expanded="${on}" style="${n?tone(g,n):''}" aria-label="${long(d)}: ${n?`coincidís ${n} de ${N}`:'nadie ha apuntado una hora libre'}${ev.map(e=>`. ${esc(e.name)}, ${e.ok?'confirmada':'en votación'}`).join('')}"><small>${num===1?'1 '+D(d).toLocaleDateString('es',{month:'short'}):num}</small><b>${n||''}</b><span class="dot">${ev.slice(0,3).map(e=>`<i style="background:var(--${e.ok?'blue':'sun'})"></i>`).join('')}</span></button>`}).join('')}</div>
   ${V.open&&ds.includes(V.day)?oneDay(g,V.day):''}
@@ -274,11 +274,11 @@ $('dlg').addEventListener('close',()=>{if(location.hash.startsWith('#yo='))histo
 addEventListener('appinstalled',()=>{instalar=null;store('cuadra-icono','1');$('dlg').close();if(S)render()});
 const menu=o=>{if(!o&&$('nav').contains(document.activeElement))$('mb').focus();$('nav').hidden=!o;$('mb').setAttribute('aria-expanded',o)};
 const act={
- menu:()=>{menu($('nav').hidden);return 1},mode:d=>{V.mine=!!d.v;V.week=V.mine?wk(V.day):V.week-V.week%2},
+ menu:()=>{menu($('nav').hidden);return 1},mode:d=>{V.mine=!!d.v;V.week=V.mine?wk(V.day):V.week-V.week%4},
  view:d=>{V.view=d.v;V.mine=V.open=false;V.week=0;V.day=day(0);scrollTo(0,0);refresh()},
  // Abre el día debajo de las casillas, o lo cierra si ya estaba abierto. Si no cabe, sube la pantalla para que se vea.
  day:d=>{V.open=!(V.open&&V.day===d.v);V.day=d.v;render();if($('dia')?.getBoundingClientRect().bottom>innerHeight-(innerWidth<860?80:0))$('sem').scrollIntoView({behavior:'smooth',block:'start'});return 1},
- week:d=>{V.week=Math.max(0,V.week+d.v*(G()&&!V.mine?2:1));V.day=day(V.week*7);V.open=false},
+ week:d=>{V.week=Math.max(0,V.week+d.v*(G()&&!V.mine?4:1));V.day=day(V.week*7);V.open=false},
  tap:()=>1,add:d=>(askFree(d.v||V.day,1080,1320),1),edit:d=>{const x=raw(G(),S.me,d.d)[+d.i];askFree(d.d,x[0],x[1],+d.i);return 1},pre:d=>{$('fs').value=d.s;$('fe').value=d.e;return 1},
  delrange:d=>{$('dlg').close();const g=G(),o=raw(g,S.me,d.d);return run('guardar_libre',{cambios:{[g.id]:{[d.d]:o.filter((_,k)=>k!==+d.v)}}},'Horas eliminadas.',{[g.id]:{[d.d]:o}})},
  newgroup:()=>(askGroup(),1),editgroup:()=>(askGroup(G()),1),
@@ -295,8 +295,8 @@ const act={
  pick:d=>{const g=G(),w=g.members.map(p=>free(g,p,d.d).find(x=>x[0]<=+d.s&&x[1]>=+d.e)).filter(Boolean);V.day=d.d;render();askEvent({d:d.d,s:Math.max(...w.map(x=>x[0])),e:Math.min(...w.map(x=>x[1]))});return 1},
  goto:d=>{if(!$('e'+d.i)){V.view=S.events.find(x=>x.id===d.i).g;V.mine=false;render()}$('e'+d.i)?.scrollIntoView({behavior:'smooth',block:'start'});return 1},rsvp:d=>run('votar',{quedada:d.i,voto:d.v},!G()&&d.v==='no'?'Ya no sale aquí. Puedes cambiar el voto en el grupo.':''),
  ok:d=>run('confirmar',{quedada:d.i},'Quedada confirmada. Ese rato ya no sale libre en otros grupos.'),
- delev:d=>{sure('¿Cancelar la quedada?','Desaparecerá para todo el grupo, con sus votos.',()=>send('cancelar',{quedada:d.i},'Quedada cancelada.'),'Cancelar quedada');return 1},
- more:d=>{const x=S.events.find(x=>x.id===d.i);ask(esc(x.name),`<button type="button" data-a="copyev" data-i="${x.id}">Compartir en WhatsApp</button>${by_(x)===S.me?`<button type="button" data-a="delev" data-i="${x.id}" style="color:var(--hot)">Cancelar quedada</button>`:''}`,()=>{},'');return 1},
+ delev:d=>{const x=S.events.find(x=>x.id===d.i);sure('¿Cancelar la quedada?',(by_(x)===S.me?'':`La propuso ${esc(S.people[by_(x)]||'alguien que ya no está')}. `)+'Desaparecerá para todo el grupo, con sus votos.',()=>send('cancelar',{quedada:d.i},'Quedada cancelada.'),'Cancelar quedada');return 1},
+ more:d=>{const x=S.events.find(x=>x.id===d.i);ask(esc(x.name),`<button type="button" data-a="copyev" data-i="${x.id}">Compartir en WhatsApp</button>${by_(x)===S.me||S.groups.find(g=>g.id===x.g).owner===S.me?`<button type="button" data-a="delev" data-i="${x.id}" style="color:var(--hot)">Cancelar quedada</button>`:''}`,()=>{},'');return 1},
  copyev:d=>{$('dlg').close();const x=S.events.find(x=>x.id===d.i);share(`${x.ok?'Quedada confirmada':'¿Quedamos?'}: ${x.name}\n${long(x.date)}, de ${hm(x.s)} a ${hm(x.e)}\n${x.ok?'¡Nos vemos!':'Vota si vienes:'}\n${invite(S.groups.find(g=>g.id===x.g))}`);return 1},
  nudge:()=>{const g=G(),m=missing(g).filter(p=>p!==S.me);share(`${m.length?names(m)+': f':'F'}altan horas para cuadrar "${g.name}". Apunta cuándo puedes:\n${invite(g)}`);return 1},
 undo:()=>{$('toast').hidden=true;return run('guardar_libre',{cambios:undo},'Deshecho.')},close:()=>($('dlg').close(),1)};
