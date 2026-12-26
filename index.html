@@ -110,7 +110,7 @@ header h1{font-size:24px;font-weight:700}header h1 svg{width:32px}header button{
 dialog{border-radius:28px}@media(max-width:600px){dialog{border-radius:32px 32px 0 0}}dialog h2{font-size:30px;line-height:1.05;letter-spacing:-.6px;overflow-wrap:anywhere}
 .days span{border-color:transparent;background:var(--panel);border-radius:15px;padding:10px 0}.days b{font-size:20px}.pre{grid-template-columns:1fr 1fr}.pre button{min-height:58px;font-size:18px;font-weight:700;background:var(--panel);border-color:transparent;border-radius:18px}dialog .go{min-height:52px;flex:1}
 /* Entrada: las casillas del grupo y la tuya, vacía. */
-body.hola{background:#6a2ee6;min-height:100dvh;display:flex;flex-direction:column}.hola main{flex:1;width:100%;display:flex;padding-bottom:0}.hola main>form{flex:1}#hello.in{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:24px;color:#fff}#hello.in[hidden]{display:none}
+body.hola{background:#6a2ee6;min-height:100dvh;display:flex;flex-direction:column}.hola main{flex:1;width:100%;display:flex;padding-bottom:0}.hola main>form,.hola main>section{flex:1}.hoja .otra{justify-content:center}#hello.in{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:24px;color:#fff}#hello.in[hidden]{display:none}
 .puestos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.puestos span{height:clamp(72px,12.5vh,107px);border-radius:28px;background:#45d492;color:#0b2417;display:grid;place-items:center;font-size:24px;font-weight:700}.puestos svg{width:42px}
 .puestos .tuyo{background:none;color:#fff;border:4px dashed #fff;padding:0 4px;font-size:21px;animation:late 1.8s ease-in-out infinite}.tuyo i{font-style:normal;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .in h2{font-size:44px;line-height:1;letter-spacing:-1.2px}.in>div>p{font-size:18px;line-height:1.4;margin-top:10px;overflow-wrap:anywhere}
@@ -265,7 +265,7 @@ function render(){const f=document.activeElement?.id,g=G();if(!g)V.view='me';
   // Los avisos esperan a que hayas hecho algo que merezca la pena guardar, y salen de uno en uno.
   if(Object.values(S.avail).some(a=>Object.keys(a[S.me]||{}).length)||S.events.some(x=>x.rsvp[S.me])){
     if(MOVIL&&!ICONO&&!store('cuadra-icono'))aviso=`<section class="card" style="margin-bottom:24px"><h3>Pon Cuadra en tu móvil</h3><p>Tendrás un icono como el de cualquier app y entrarás directo en tu cuenta.</p><div class="row"><button class="go" data-a="icon">Ver cómo</button><button class="txt" data-a="noicon">Ahora no</button></div></section>`;
-    else if(!store('cuadra-guardado'))aviso=`<section class="card" style="margin-bottom:24px"><h3>Guarda tu enlace personal</h3><p>Sirve para volver a entrar si cambias de móvil o el navegador te olvida. Mándatelo a ti por WhatsApp y no lo compartas: quien lo tenga entra como tú.</p><div class="row"><button class="go" data-a="copyme">Copiar mi enlace</button><button class="txt" data-a="saved">Ya lo tengo</button></div></section>`}
+    else if(S.user===null&&!store('cuadra-usuario'))aviso=`<section class="card" style="margin-bottom:24px"><h3>Crea tu usuario</h3><p>Con un usuario y una contraseña entras en tu cuenta desde cualquier móvil.</p><div class="row"><button class="go" data-a="access">Crear usuario</button><button class="txt" data-a="noaccess">Ahora no</button></div></div></section>`}
   $('app').innerHTML=h.replace('<!--aviso-->',()=>aviso);V.pop=0;if(f)$(f)?.focus()}
 
 // Pantalla de entrada: invitación a un grupo o primera visita.
@@ -277,13 +277,13 @@ async function welcome(code,err=''){let inv=null;if(code)try{inv=await rpc('ver_
   $('app').innerHTML=`<form id="hello" class="in"><div class="puestos" aria-hidden="true">${cara.repeat(ver)}${n>5?`<span>+${n-4}</span>`:''}<span class="tuyo" style="grid-column:span ${3-(n>5?5:n)%3}"><i id="sitio">${S?esc(S.myname):'Tu sitio'}</i></span></div>
   <div><h2>${inv?'Faltas tú':'¿Cuándo os cuadra?'}</h2><p>${inv?`Te invitan a <b>${esc(inv.name)}</b>. Ya hay ${inv.n} ${inv.n===1?"persona":"personas"}. Apunta cuándo puedes y se verá cuándo podéis quedar.`:'Apuntad vuestro tiempo libre y Cuadra os dice cuándo podéis quedar. Sin registro.'}</p></div>
   <div class="hoja">${S?'':'<label>Tu nombre<input id="hn" required maxlength="40" autocomplete="given-name"></label>'}<p id="herr" role="alert" style="color:var(--hot)">${esc(err)}</p><button class="go">${inv?'Entrar en el grupo':'Empezar'}</button>
-  ${S||ICONO&&!inv?'':'<details><summary>Ya usaba Cuadra</summary><label>Pega tu enlace personal<input id="hl"></label><button type="button" data-a="back" style="margin-top:8px">Recuperar mi cuenta</button></details>'}</div></form>`;
+  ${S?`<div class="row otra"><button type="button" class="txt" data-a="account">Cambiar mi nombre</button><button type="button" class="txt" data-a="login">Entrar con otra cuenta</button></div>`:'<button type="button" class="txt" data-a="login">Ya tengo cuenta</button>'}</div></form>`;
   $('hn')?.addEventListener('input',e=>$('sitio').textContent=e.target.value.trim()||'Tu sitio');
-  if(ICONO&&!S&&!inv){const f=$('hello'),nuevo=document.createElement('form');nuevo.id='rec';nuevo.className='card';nuevo.style.cssText='max-width:480px;margin:24px auto;align-self:start';
-    nuevo.innerHTML='<h2>Entra con tu cuenta</h2><p>Abre Cuadra en el navegador, toca tu nombre, arriba, y pulsa <b>Copiar mi enlace personal</b>. Después, pégalo aquí.</p><label>Tu enlace personal<input id="hl" required autocomplete="off"></label><p id="herr2" role="alert" style="color:var(--hot)"></p><button class="go">Entrar</button><button type="button" class="txt" data-a="nuevo">Es mi primera vez en Cuadra</button>';
-    f.hidden=true;f.before(nuevo);nuevo.onsubmit=e=>{e.preventDefault();act.back()}}
+  if(ICONO&&!S&&!inv){const f=$('hello'),nuevo=document.createElement('section');nuevo.id='rec';nuevo.className='card';nuevo.style.cssText='max-width:480px;margin:24px auto;align-self:start';
+    nuevo.innerHTML='<h2>Entra con tu cuenta</h2><p>Así verás aquí tus grupos y tus quedadas.</p><button type="button" class="go" data-a="login">Entrar</button><button type="button" class="txt" data-a="nuevo">Es mi primera vez en Cuadra</button>';
+    f.hidden=true;f.before(nuevo)}
   $('hello').onsubmit=async e=>{e.preventDefault();e.stopPropagation();const b=e.submitter;b.disabled=true;try{
-    if(!S){K=await rpc('registrar',{nombre:$('hn').value});store(KEY,K);store('cuadra-guardado',null);take(await rpc('estado',{clave:K}))}
+    if(!S){K=await rpc('registrar',{nombre:$('hn').value});store(KEY,K);take(await rpc('estado',{clave:K}))}
     if(inv){take(await rpc('entrar_grupo',{clave:K,codigo:code}));V.view=S.groups.find(g=>g.code===code)?.id||'me'}
     history.replaceState(null,'',base());render()}catch(x){$('herr').textContent=x.message;b.disabled=false}}}
 
@@ -304,6 +304,24 @@ const sure=(t,b,fn,ok)=>ask(t,`<p>${b}</p>`,fn,ok);
 function askEvent(d){const g=G(),[dd,ds,de]=norm(d.d,+d.s,+d.e);ask('Proponer quedada',`<label>¿Qué hacemos? (opcional)<input id="fn" maxlength="80" placeholder="Cenar, bolera, por decidir"></label><label>Día<input type="date" id="fd" required min="${day(0)}" value="${dd}"></label><div class="time"><label>Desde<input type="time" id="fs" required value="${hm(ds)}"></label><label>Hasta<input type="time" id="fe" required value="${hm(de)}"></label></div><p id="fw" role="status"></p>`,()=>{
   const [s,e]=range($('fs').value,$('fe').value);if(started({date:$('fd').value,s}))return'Esa hora ya ha pasado.';return send('proponer',{grupo:g.id,nombre:$('fn').value,dia:$('fd').value,desde:s,hasta:e},'Propuesta creada. Ya podéis votar.')},'Proponer');
   oninp=()=>{if(!$('fd').value||!$('fs').value||!$('fe').value)return;const w=can(g,$('fd').value,...range($('fs').value,$('fe').value)),n=w.length,N=g.members.length;$('fw').textContent=n?`Podéis ${n} de ${N} todo el rato: ${few(w)}.`:'Nadie tiene libre todo ese rato.';$('fw').style.cssText='font-weight:500;color:var(--'+(n>=quo(g)?'ok':'hot')+')'};oninp()}
+
+// Mi cuenta: cambiar el nombre y, si se quiere, usuario y contraseña. También se abre desde una invitación, antes de entrar en el grupo.
+const VER='<label class="chk"><input type="checkbox" data-ver><span>Ver la contraseña</span></label>';
+function askAccount(){const inv=$('hello');ask('Tu cuenta',`<label>Tu nombre<input id="fn" required maxlength="40" autocomplete="given-name" value="${esc(S.myname)}"></label>
+  ${inv?'':`${S.user?`<p>Entras con el usuario <b>${esc(S.user)}</b>.</p>`:''}<button type="button" data-a="access">${S.user?'Cambiar usuario o contraseña':'Crear usuario y contraseña'}</button>${MOVIL&&!ICONO?'<button type="button" data-a="icon">Poner Cuadra en la pantalla de inicio</button>':''}
+  ${S.user?'<button type="button" data-a="logout">Cerrar sesión</button>':'<button type="button" data-a="copyme">Copiar mi enlace personal</button>'}`}`,async()=>{
+  const nombre=$('fn').value.trim();if(!nombre)return'Escribe un nombre.';if(nombre===S.myname)return;
+  if(!inv)return send('cambiar_nombre',{nombre},'Nombre cambiado.');
+  take(await rpc('cambiar_nombre',{clave:K,nombre}));$('sitio').textContent=S.myname})}
+function askAccess(){const ya=S.user;ask(ya?'Usuario y contraseña':'Crea tu usuario',`<label>Usuario<input id="fu" required minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(ya||'')}"></label>
+  <label>Contraseña${ya?' nueva':''}<input id="fp" type="password" required minlength="8" maxlength="72" autocomplete="new-password"></label>${VER}
+  <p class="s">Al menos 8 caracteres. Guárdala bien: si la olvidas, solo podrás cambiarla desde un móvil donde ya hayas entrado.${ya?' Al cambiarla, tendrás que volver a entrar en los móviles donde usaste la anterior.':''}</p>`,
+  ()=>send('guardar_acceso',{usuario:$('fu').value,contrasena:$('fp').value},ya?'Cambios guardados.':'Usuario creado. Ya puedes entrar con él en cualquier móvil.'))}
+// Entrar en una cuenta que ya existe. Se recarga la página con la misma dirección, así una invitación abierta no se pierde.
+function askLogin(){ask('Entra en tu cuenta',`${S&&!S.user?`<p class="s">Ahora estás como <b>${esc(S.myname)}</b>, que no tiene usuario. Si entras con otra cuenta, no podrás volver a esta sin su enlace personal.</p>`:''}<label>Usuario<input id="fu" required maxlength="30" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+  <label>Contraseña<input id="fp" type="password" required maxlength="72" autocomplete="current-password"></label>${VER}
+  <details><summary>Tengo un enlace personal</summary><label>Pégalo aquí<input id="hl" autocomplete="off"></label><button type="button" data-a="back" style="margin-top:8px">Entrar con el enlace</button></details>`,async()=>{
+  const x=await rpc('entrar',{usuario:$('fu').value,contrasena:$('fp').value});if(!x.clave)return x.error;K=x.clave;store(KEY,K);location.reload()},'Entrar')}
 
 // Pasos para poner el icono. En iPhone, mientras se ven, la dirección de la página lleva tu clave: es la que se queda en el icono.
 const MOVIL=IPHONE||/Android/.test(navigator.userAgent);
@@ -326,11 +344,12 @@ const act={
  invite:()=>{const g=G();share(`Apunta cuándo puedes quedar en "${g.name}". Se tarda medio minuto y no hay que instalar nada:\n${invite(g)}`);return 1},
  leave:()=>{const g=G();sure('¿Salir del grupo?','Se borrarán tus horas en este grupo, tus votos y tus propuestas sin confirmar.',()=>send('quitar_miembro',{grupo:g.id,persona:S.me},'Has salido del grupo.'),'Salir');return 1},
  kick:d=>{const g=G();sure(`¿Sacar a ${esc(nm(d.i))}?`,'El enlace de invitación cambiará, así que el anterior dejará de servir.',()=>send('quitar_miembro',{grupo:g.id,persona:d.i},'Ya no está en el grupo.'),'Sacar');return 1},
- account:()=>{ask(esc(S.myname),'<p>Con tu enlace personal entras como tú en cualquier móvil u ordenador. No lo compartas.</p><button type="button" data-a="copyme">Copiar mi enlace personal</button>'+(MOVIL&&!ICONO?'<button type="button" data-a="icon">Poner Cuadra en la pantalla de inicio</button>':''),()=>{},'Vale');return 1},
- copyme:()=>{$('dlg').close();store('cuadra-guardado','1');render();copy(mine());return 1},saved:()=>{store('cuadra-guardado','1')},
+ account:()=>(askAccount(),1),access:()=>(askAccess(),1),login:()=>(askLogin(),1),noaccess:()=>{store('cuadra-usuario','1')},
+ logout:()=>{sure('¿Cerrar sesión?',`Para volver necesitarás tu usuario, <b>${esc(S.user)}</b>, y tu contraseña.`,()=>{store(KEY,null);history.replaceState(null,'',base());location.reload()},'Cerrar sesión');return 1},
+ copyme:()=>{$('dlg').close();copy(mine());return 1},
  icon:()=>(askIcon(),1),noicon:()=>{store('cuadra-icono','1')},
  install:()=>{const p=instalar;instalar=null;p?.prompt();p?.userChoice.then(c=>{if(c.outcome!=='accepted')$('dlg').close()});return 1},
- back:()=>{const k=$('hl').value.split('#yo=')[1]?.trim();if(k){location.hash='yo='+k;location.reload()}else ($('herr2')||$('herr')).textContent='Ese enlace no parece un enlace personal.';return 1},nuevo:()=>{$('rec').remove();$('hello').hidden=false;return 1},
+ back:()=>{const k=$('hl').value.split('#yo=')[1]?.trim();if(k){location.hash='yo='+k;location.reload()}else $('err').textContent='Ese enlace no parece un enlace personal.';return 1},nuevo:()=>{$('rec').remove();$('hello').hidden=false;return 1},
  // Al tocar un tramo se amplía a todo el rato en que esas mismas personas siguen libres.
  pick:d=>{const g=G(),w=g.members.map(p=>free(g,p,d.d).find(x=>x[0]<=+d.s&&x[1]>=+d.e)).filter(Boolean);V.day=d.d;render();askEvent({d:d.d,s:Math.max(...w.map(x=>x[0])),e:Math.min(...w.map(x=>x[1]))});return 1},
  goto:d=>{if(!$('e'+d.i)){V.view=S.events.find(x=>x.id===d.i).g;V.mine=false;render()}$('e'+d.i)?.scrollIntoView({behavior:'smooth',block:'start'});return 1},rsvp:d=>(V.pop=d.i,run('votar',{quedada:d.i,voto:d.v},!G()&&d.v==='no'?'Ya no sale aquí. Puedes cambiar el voto en el grupo.':'')),
@@ -344,7 +363,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b?
 // Con el menú abierto, tocar fuera solo lo cierra.
 document.addEventListener('click',e=>{if(!$('nav').hidden&&!e.target.closest('#nav,#mb')){e.stopPropagation();e.preventDefault();menu(false)}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
-$('frm').addEventListener('input',()=>oninp?.());
+$('frm').addEventListener('input',e=>{if('ver' in e.target.dataset)$('fp').type=e.target.checked?'text':'password';oninp?.()});
 $('frm').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;$('err').textContent='';try{const m=await onok();if(m)$('err').textContent=m;else $('dlg').close()}catch(x){$('err').textContent=x.message}if(b)b.disabled=false});
 // Tocar crea 2 horas desde ese punto; con el ratón se puede arrastrar para marcar el tramo.
 let drag;const at=(c,y)=>{const b=c.getBoundingClientRect();return +c.dataset.lo+(y-b.top)/b.height*c.dataset.h},r30=m=>Math.round(m/30)*30;
@@ -373,7 +392,7 @@ async function start(){const h=new URLSearchParams(location.hash.slice(1)),code=
   if(CONFIG.key.startsWith('sb_secret_'))return void($('app').textContent='En config.js has puesto la clave secreta. Cámbiala por la publicable (sb_publishable_) y borra la secreta en Supabase.');
   $('app').textContent='Cargando...';
   if(me&&ICONO){history.replaceState(null,'',base());if(!K){K=me;store(KEY,K)}}
-  else if(me){history.replaceState(null,'',base());if(K&&K!==me){try{take(await rpc('estado',{clave:me}));const s=S;sure('¿Cambiar de cuenta?',`Este enlace es de ${esc(s.myname)}. Si sigues, este móvil dejará de usar tu cuenta actual.`,()=>{K=me;store(KEY,K);store('cuadra-guardado','1');location.reload()},'Cambiar')}catch{}}else{K=me;store(KEY,K);store('cuadra-guardado','1')}}
+  else if(me){history.replaceState(null,'',base());if(K&&K!==me){try{take(await rpc('estado',{clave:me}));const s=S;sure('¿Cambiar de cuenta?',`Este enlace es de ${esc(s.myname)}. Si sigues, este móvil dejará de usar tu cuenta actual.`,()=>{K=me;store(KEY,K);location.reload()},'Cambiar')}catch{}}else{K=me;store(KEY,K)}}
   if(!K)return welcome(code);
   try{take(await rpc('estado',{clave:K}))}catch(e){if(!e.message.startsWith('Clave')){$('app').innerHTML=`<p>${esc(e.message)}</p><button class="go" data-a="reload">Reintentar</button>`;return}K='';S=null;return welcome(code,e.message)}
   const g=S.groups.find(x=>x.code===code);if(code&&!g)return welcome(code);
