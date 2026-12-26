@@ -13,7 +13,7 @@ const ICONO=navigator.standalone===true||matchMedia('(display-mode:standalone)')
 if(!IPHONE)document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest">');
 let instalar=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e});
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 /* Claro por defecto y oscuro si el móvil está en oscuro. Sin light-dark(), que no funciona en iPhone con iOS 17.4 o anterior. */
 :root{color-scheme:light dark;--bg:#fff;--ink:#1b1b3a;--soft:#5a5a78;--panel:#f3f2f8;--line:#d9d7e6;--blue:#6a2ee6;--ok:#127a48;--okt:#fff;--hot:#d3302f;--sun:#ffc233;--on:#fff}
@@ -85,6 +85,37 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 .cal{overflow-x:clip;touch-action:pan-y}.cal .d,.cal .col{transform:translateX(var(--x,0))}.cal.anim .d,.cal.anim .col{transition:transform .16s ease-out}.cal>span:first-child,.hrs{z-index:2;background:var(--bg)}.cal>span:first-child{position:relative}
 dialog::backdrop{background:#0008}
 #toast{position:fixed;z-index:5;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#1b1b3a;color:#fff;border-radius:14px;padding:6px 8px 6px 16px;display:flex;gap:8px;align-items:center;border:1px solid #fff4}#toast[hidden]{display:none}#toast button{color:#c9b3ff}
+/* Aspecto de casillas: bloque violeta arriba, letra grande y cada persona en su casilla. */
+h1{font-weight:800}h2{font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.4px}
+button,input,select{border-radius:15px}.go{font-weight:700}.card{border-radius:24px}
+header h1{font-size:24px;font-weight:700}header h1 svg{width:32px}header button{background:#5420c2;border-color:transparent}
+.hero{background:#6a2ee6;color:#fff;margin:-22px calc(50% - 50vw) 22px;padding:6px max(16px,calc(50vw - 580px + 3vw),3vw) 24px;border-radius:0 0 32px 32px}
+.hero h2{font-size:36px;line-height:1.05;letter-spacing:-.8px;overflow-wrap:anywhere}.hero .s{color:#fff;font-size:16px;margin-top:4px}.hero :focus-visible{outline-color:#ffc233}
+.hero .mygr{margin:14px -4px 0;padding-bottom:0}.hero .mygr button{background:#5420c2;color:#fff;border-color:transparent;min-height:48px;padding-inline:18px;font-weight:700}
+.hero h2.lg{font-size:27px}.hero.gtop #plus{background:#45d492;color:#0b2417}@media(max-width:859px){.hero.gtop #plus{background:var(--blue);color:var(--on)}}.hero.gtop .ppl{color:#fff;font-size:17px}.hero.gtop [data-a=invite]{background:#fff;color:#4a17b8;border-color:transparent;font-weight:700}
+.seg2{border-radius:18px}.seg2 button{min-height:46px}.seg2 [aria-pressed=true]{font-weight:700}
+.cal .cel{min-height:62px;border-radius:15px;padding:5px 0}.cal .d,.col{border-radius:14px}.cas{gap:5px}
+/* El día abierto va en oscuro para que destaque: aquí dentro los colores cambian de valor, no de significado. */
+.cas .dia{--bg:#1b1b3a;--ink:#fff;--soft:#d6d5ea;--panel:#2c2c52;--line:#4a4a78;--ok:#3cc487;--okt:#0b2417;--blue:#b79bff;--on:#1a1033;background:var(--bg);color:var(--ink);border-color:transparent;border-radius:24px;padding:16px}.dia h3{font-size:20px}.dia h3::first-letter{text-transform:uppercase}
+/* Tarjetas de quedada: ámbar en votación y violeta confirmada. */
+.ev1{border-radius:26px;padding:16px 18px 10px;gap:12px}.ev1 h3{font-size:26px;line-height:1.1;font-weight:700}.ev1 .vote3 button{min-height:50px;font-weight:700;border-color:transparent}.ev1 .go{min-height:52px}
+.ev1.vota{--bg:#fff;--ink:#1b1b3a;--soft:#4d3d12;--ok:#127a48;--okt:#fff;--hot:#c22a27;--on:#fff;--blue:#6a2ee6;background:#ffc233;color:#1b1b3a}
+.ev1.conf{--bg:#5420c2;--ink:#fff;--soft:#efe8ff;--ok:#45d492;--okt:#0b2417;--hot:#ff8b85;--on:#1a1033;background:#6a2ee6;color:#fff}
+.vota .tag.vote,.vota .may[aria-pressed=true],.vota .si-quiza{background:#1b1b3a;color:#ffc233}.conf .tag.conf{background:#fff;color:#4a17b8}.vota .pue{color:inherit}.ev1 :focus-visible{outline-color:var(--ink)}
+.sitios{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}.sitios span{height:46px;border-radius:14px;padding:0 5px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;border:2px dashed var(--soft)}
+.sitios span>i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sitios [class^=si-]{border:0}.si-si{background:var(--ok);color:var(--okt)}.si-quiza{background:var(--sun);color:#1b1b3a}.si-no{background:var(--hot);color:var(--on)}
+.sitios .yo{border-width:3px;border-color:var(--ink);animation:late 1.8s ease-in-out infinite}.sitios .pop{animation:encaja .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes late{50%{transform:scale(1.06)}}@keyframes encaja{from{transform:scale(.4) rotate(-14deg)}}
+/* Hoja de apuntar horas */
+dialog{border-radius:28px}@media(max-width:600px){dialog{border-radius:32px 32px 0 0}}dialog h2{font-size:30px;line-height:1.05;letter-spacing:-.6px;overflow-wrap:anywhere}
+.days span{border-color:transparent;background:var(--panel);border-radius:15px;padding:10px 0}.days b{font-size:20px}.pre{grid-template-columns:1fr 1fr}.pre button{min-height:58px;font-size:18px;font-weight:700;background:var(--panel);border-color:transparent;border-radius:18px}dialog .go{min-height:52px;flex:1}
+/* Entrada: las casillas del grupo y la tuya, vacía. */
+body.hola{background:#6a2ee6;min-height:100dvh;display:flex;flex-direction:column}.hola main{flex:1;width:100%;display:flex;padding-bottom:0}.hola main>form{flex:1}#hello.in{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:24px;color:#fff}#hello.in[hidden]{display:none}
+.puestos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.puestos span{height:clamp(72px,12.5vh,107px);border-radius:28px;background:#45d492;color:#0b2417;display:grid;place-items:center;font-size:24px;font-weight:700}.puestos svg{width:42px}
+.puestos .tuyo{background:none;color:#fff;border:4px dashed #fff;padding:0 4px;font-size:21px;animation:late 1.8s ease-in-out infinite}.tuyo i{font-style:normal;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.in h2{font-size:44px;line-height:1;letter-spacing:-1.2px}.in>div>p{font-size:18px;line-height:1.4;margin-top:10px;overflow-wrap:anywhere}
+.hoja{margin:auto calc(-1*max(16px,3vw)) 0;padding:24px 24px 28px;border-radius:32px 32px 0 0;background:var(--bg);color:var(--ink);display:grid;gap:12px}.hoja .go{min-height:58px;font-size:19px;border-radius:18px}.hoja input{min-height:56px;font-size:19px}.hoja #herr:empty{display:none}
+@media(min-width:601px){.hoja{border-radius:32px;margin:0 0 32px}}
 </style>
 <main class="w" id="app"></main>
 <dialog id="dlg"><form id="frm" class="st"></form></dialog>
@@ -205,10 +236,15 @@ const by_=x=>x.by||'yo';
 // Quién tiene libre el rato de una quedada en votación. Con ella confirmada ya no se sabe: ese rato deja de salir libre, y mandan los votos.
 function avail(g,x){const t=D(x.date);t.setHours(0,x.s-15,0,0);if(x.ok||t<=new Date())return null;
   const all=can(g,x.date,x.s,x.e),part=g.members.filter(p=>!all.includes(p)&&around(g,p,x.date).some(k=>k[0]<x.e&&k[1]>x.s));return {all,part,none:g.members.filter(p=>!all.includes(p)&&!part.includes(p))}}
+// Una casilla por persona: llena con el color de su voto o con borde de puntos si no ha contestado. Con mucha gente, las últimas se juntan en "+N".
+function seats(g,x){const o=['si','quiza','no',undefined],l=[...g.members].sort((a,b)=>o.indexOf(x.rsvp[a])-o.indexOf(x.rsvp[b])||(b===S.me)-(a===S.me)),max=10,n=l.length>max?max-1:max;
+  const cl=p=>x.rsvp[p]?`si-${x.rsvp[p]}${p===S.me&&V.pop===x.id?' pop':''}`:p===S.me&&!started(x)?'yo':'';
+  return `<div class="sitios" aria-hidden="true">${l.slice(0,n).map(p=>`<span class="${cl(p)}"><i>${esc(nm(p))}</i></span>`).join('')}${l.length>n?`<span><i>+${l.length-n}</i></span>`:''}</div>`}
 function evCard(x){const g=S.groups.find(g=>g.id===x.g);if(!g)return'';const by=k=>g.members.filter(p=>x.rsvp[p]===k),no=g.members.filter(p=>!x.rsvp[p]);
   const v=(k,c)=>`<button id="${x.id+k}" class="${c}" data-a="rsvp" data-i="${x.id}" data-v="${k}" aria-pressed="${x.rsvp[S.me]===k}"${started(x)?' disabled':''}>${RS[k]} <b>${by(k).length}</b></button>`,mia=by_(x)===S.me,a=avail(g,x);
-  return `<article class="card ev1" id="e${x.id}"><div class="row sp"><div class="row"><span class="tag ${x.ok?'conf':'vote'}">${x.ok?'Confirmada':started(x)?'No se confirmó':'En votación'}</span>${G()?'':`<span class="s">${esc(g.name)}</span>`}</div><button class="dots" data-a="more" data-i="${x.id}" aria-label="Más opciones de ${esc(x.name)}">⋯</button></div>
+  return `<article class="card ev1${x.ok?' conf':started(x)?'':' vota'}" id="e${x.id}"><div class="row sp"><div class="row"><span class="tag ${x.ok?'conf':'vote'}">${x.ok?'Confirmada':started(x)?'No se confirmó':'En votación'}</span>${G()?'':`<span class="s">${esc(g.name)}</span>`}</div><button class="dots" data-a="more" data-i="${x.id}" aria-label="Más opciones de ${esc(x.name)}">⋯</button></div>
   <div><h3>${esc(x.name)}</h3><p>${long(x.date)}, ${hm(x.s)} – ${hm(x.e)}</p>${a?`<p class="pue"><b>${a.all.length} de ${g.members.length}</b> ${a.all.length===1?'tiene':'tienen'} libre todo ese rato</p>`:''}</div>
+  ${seats(g,x)}
   <div class="vote3">${v('si','yes')}${v('quiza','may')}${v('no','nop')}</div>
   ${mia&&!x.ok&&!started(x)?`<button class="go" data-a="ok" data-i="${x.id}">Confirmar quedada</button>`:''}
   <details><summary>${no.length?`${no.length===1?'Falta 1':`Faltan ${no.length}`} por contestar`:'Habéis contestado todos'}. Ver quién</summary><p class="s">${[mia?'La propones tú':'Propone '+esc(S.people[by_(x)]||'alguien que ya no está')].concat(Object.keys(RS).filter(k=>by(k).length).map(k=>RS[k]+': '+esc(names(by(k)))),no.length?'Sin contestar: '+esc(names(no)):[],a?['<b>Según sus horas</b>'].concat([['Libres todo el rato',a.all],['Solo una parte',a.part],['No lo han marcado libre',a.none]].filter(k=>k[1].length).map(k=>k[0]+': '+esc(names(k[1])))):[]).join('<br>')}</p></details></article>`}
@@ -216,29 +252,34 @@ function evCard(x){const g=S.groups.find(g=>g.id===x.g);if(!g)return'';const by=
 function render(){const f=document.activeElement?.id,g=G();if(!g)V.view='me';
   $('acc').hidden=$('mb').hidden=false;$('acc').textContent=S.myname;
   $('nav').innerHTML=`<button id="nme" data-a="view" data-v="me"${g?'':' aria-current="page"'}>Mi calendario</button>${S.groups.length?'<p>Tus grupos</p>':''}`+S.groups.map(k=>`<button id="n${k.id}" data-a="view" data-v="${k.id}"${k===g?' aria-current="page"':''}>${esc(k.name)}</button>`).join('')+'<button id="nnew" class="new" data-a="newgroup">+ Crear grupo</button>';
-  let h;
+  let h,aviso='';document.body.classList.remove('hola');
   if(!g){const up=S.events.filter(x=>live(x)&&x.rsvp[S.me]!=='no').sort((a,b)=>(a.date+hm(a.s)).localeCompare(b.date+hm(b.s)));
-    h=`${S.groups.length?`<h3>Tus grupos</h3><div class="mygr">${S.groups.map(k=>`<button data-a="view" data-v="${k.id}">${esc(k.name)}</button>`).join('')}</div>`:''}<div style="margin-bottom:16px"><h2>Mi calendario</h2><p class="s">Tus quedadas confirmadas y en votación.</p></div>${up.length?`${calendar()}<section class="st" style="margin-top:32px"><h2>Próximas quedadas</h2><div class="plans">${up.map(evCard).join('')}</div></section>`:S.groups.length?`<section class="card"><h3>Aún no tienes quedadas</h3><p>Entra en un grupo, apunta cuándo puedes y propón la primera.</p></section>`:`<section class="card"><h3>Crea tu primer grupo</h3><p>Cada grupo tiene su calendario. Lo creas, pasas el enlace y cada uno apunta cuándo puede.</p><div class="row"><button class="go" data-a="newgroup">Crear grupo</button></div></section>`}`}
+    h=`<div class="hero"><h2>Mi calendario</h2><p class="s">Tus quedadas confirmadas y en votación.</p>${S.groups.length?`<div class="mygr" role="group" aria-label="Tus grupos">${S.groups.map(k=>`<button data-a="view" data-v="${k.id}">${esc(k.name)}</button>`).join('')}</div>`:''}</div><!--aviso-->${up.length?`${calendar()}<section class="st" style="margin-top:32px"><h2>Próximas quedadas</h2><div class="plans">${up.map(evCard).join('')}</div></section>`:S.groups.length?`<section class="card"><h3>Aún no tienes quedadas</h3><p>Entra en un grupo, apunta cuándo puedes y propón la primera.</p></section>`:`<section class="card"><h3>Crea tu primer grupo</h3><p>Cada grupo tiene su calendario. Lo creas, pasas el enlace y cada uno apunta cuándo puede.</p><div class="row"><button class="go" data-a="newgroup">Crear grupo</button></div></section>`}`}
   else{const mis=missing(g),quedadas=S.events.filter(x=>x.g===g.id&&x.date>=day(-7)).sort((a,b)=>started(a)-started(b)||a.date.localeCompare(b.date));
     const N=g.members.length;
-    h=`<div class="gtop"><div><h2>${esc(g.name)}</h2><button class="ppl" data-a="editgroup" aria-label="${N===1?'1 persona':N+' personas'}. Ver quién está y ajustes del grupo">${N===1?'1 persona':N+' personas'} <span aria-hidden="true">›</span></button></div>${ADD}${N===1?'':'<button data-a="invite">Invitar</button>'}</div>
+    h=`<div class="gtop hero"><div><h2${g.name.length>16?' class="lg"':''}>${esc(g.name)}</h2><button class="ppl" data-a="editgroup" aria-label="${N===1?'1 persona':N+' personas'}. Ver quién está y ajustes del grupo">${N===1?'1 persona':N+' personas'} <span aria-hidden="true">›</span></button></div>${ADD}${N===1?'':'<button data-a="invite">Invitar</button>'}</div><!--aviso-->
     ${N===1?'<section class="card" style="margin-bottom:24px"><h3>Invita a tus amigos</h3><p>De momento estás tú. Pasa el enlace y, cuando entren, veréis cuándo podéis quedar.</p><button class="go" data-a="invite">Invitar</button></section>':''}
     ${quedadas.length?`<section class="st" style="margin-bottom:28px"><h2>Quedadas</h2><div class="plans">${quedadas.map(evCard).join('')}</div></section>`:''}
     <div class="${mis.length?'two':''}"><div class="st"><h2>¿Cuándo os cuadra?</h2><div class="seg2"><button id="tm" data-a="mode" data-v="1" aria-pressed="${V.mine}">Mis horas</button><button id="tg" data-a="mode" data-v="" aria-pressed="${!V.mine}">Todo el grupo</button></div><p class="s">${V.mine?'Toca un día para apuntar, cambiar o borrar tus horas. Solo cuentan en este grupo.':'El número es cuánta gente coincide al menos una hora. Toca un día para ver a qué horas.'}</p>${weeks(g,V.mine)}</div>${mis.length?'<div class="st">':''}
     ${mis.length?`<section class="card"><h3>${mis.length===1?'Falta 1 persona':`Faltan ${mis.length} personas`} por apuntar horas</h3><p class="s">${esc(few(mis))}</p><button data-a="nudge">Enviar recordatorio</button></section></div>`:''}</div>`}
   // Los avisos esperan a que hayas hecho algo que merezca la pena guardar, y salen de uno en uno.
   if(Object.values(S.avail).some(a=>Object.keys(a[S.me]||{}).length)||S.events.some(x=>x.rsvp[S.me])){
-    if(MOVIL&&!ICONO&&!store('cuadra-icono'))h=`<section class="card" style="margin-bottom:24px"><h3>Pon Cuadra en tu móvil</h3><p>Tendrás un icono como el de cualquier app y entrarás directo en tu cuenta.</p><div class="row"><button class="go" data-a="icon">Ver cómo</button><button class="txt" data-a="noicon">Ahora no</button></div></section>`+h;
-    else if(!store('cuadra-guardado'))h=`<section class="card" style="margin-bottom:24px"><h3>Guarda tu enlace personal</h3><p>Sirve para volver a entrar si cambias de móvil o el navegador te olvida. Mándatelo a ti por WhatsApp y no lo compartas: quien lo tenga entra como tú.</p><div class="row"><button class="go" data-a="copyme">Copiar mi enlace</button><button class="txt" data-a="saved">Ya lo tengo</button></div></section>`+h}
-  $('app').innerHTML=h;if(f)$(f)?.focus()}
+    if(MOVIL&&!ICONO&&!store('cuadra-icono'))aviso=`<section class="card" style="margin-bottom:24px"><h3>Pon Cuadra en tu móvil</h3><p>Tendrás un icono como el de cualquier app y entrarás directo en tu cuenta.</p><div class="row"><button class="go" data-a="icon">Ver cómo</button><button class="txt" data-a="noicon">Ahora no</button></div></section>`;
+    else if(!store('cuadra-guardado'))aviso=`<section class="card" style="margin-bottom:24px"><h3>Guarda tu enlace personal</h3><p>Sirve para volver a entrar si cambias de móvil o el navegador te olvida. Mándatelo a ti por WhatsApp y no lo compartas: quien lo tenga entra como tú.</p><div class="row"><button class="go" data-a="copyme">Copiar mi enlace</button><button class="txt" data-a="saved">Ya lo tengo</button></div></section>`}
+  $('app').innerHTML=h.replace('<!--aviso-->',()=>aviso);V.pop=0;if(f)$(f)?.focus()}
 
 // Pantalla de entrada: invitación a un grupo o primera visita.
 async function welcome(code,err=''){let inv=null;if(code)try{inv=await rpc('ver_invitacion',{codigo:code});if(!inv)err='Este enlace ya no sirve. Pide uno nuevo al grupo.'}catch(e){err=e.message}
   $('acc').hidden=$('mb').hidden=true;menu(false);
-  $('app').innerHTML=`<form id="hello" class="card" style="max-width:480px;margin:24px auto"><h2>${inv?`Te invitan a ${esc(inv.name)}`:'¿Cuándo os cuadra?'}</h2><p>${inv?`Ya hay ${inv.n} ${inv.n===1?"persona":"personas"}. Pon tu nombre, apunta cuándo estás libre y se verá cuándo podéis quedar.`:'Apuntad vuestro tiempo libre y Cuadra os dice cuándo podéis quedar. Sin registro.'}</p>
-  ${S?'':'<label>Tu nombre<input id="hn" required maxlength="40" autocomplete="given-name"></label>'}<p id="herr" role="alert" style="color:var(--hot)">${esc(err)}</p><button class="go">${inv?'Entrar en el grupo':'Empezar'}</button>
-  ${S||ICONO&&!inv?'':'<details><summary>Ya usaba Cuadra</summary><label>Pega tu enlace personal<input id="hl"></label><button type="button" data-a="back" style="margin-top:8px">Recuperar mi cuenta</button></details>'}</form>`;
-  if(ICONO&&!S&&!inv){const f=$('hello'),nuevo=document.createElement('form');nuevo.id='rec';nuevo.className='card';nuevo.style.cssText=f.style.cssText;
+  document.body.classList.add('hola');
+  // Las casillas llenas son la gente que ya está. No llevan nombre: sin entrar en el grupo no se sabe quién hay.
+  const n=inv?inv.n:0,ver=n>5?4:n,cara='<span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21c0-4.7 3.8-7.5 8.5-7.5s8.5 2.8 8.5 7.5z"/></svg></span>';
+  $('app').innerHTML=`<form id="hello" class="in"><div class="puestos" aria-hidden="true">${cara.repeat(ver)}${n>5?`<span>+${n-4}</span>`:''}<span class="tuyo" style="grid-column:span ${3-(n>5?5:n)%3}"><i id="sitio">${S?esc(S.myname):'Tu sitio'}</i></span></div>
+  <div><h2>${inv?'Faltas tú':'¿Cuándo os cuadra?'}</h2><p>${inv?`Te invitan a <b>${esc(inv.name)}</b>. Ya hay ${inv.n} ${inv.n===1?"persona":"personas"}. Apunta cuándo puedes y se verá cuándo podéis quedar.`:'Apuntad vuestro tiempo libre y Cuadra os dice cuándo podéis quedar. Sin registro.'}</p></div>
+  <div class="hoja">${S?'':'<label>Tu nombre<input id="hn" required maxlength="40" autocomplete="given-name"></label>'}<p id="herr" role="alert" style="color:var(--hot)">${esc(err)}</p><button class="go">${inv?'Entrar en el grupo':'Empezar'}</button>
+  ${S||ICONO&&!inv?'':'<details><summary>Ya usaba Cuadra</summary><label>Pega tu enlace personal<input id="hl"></label><button type="button" data-a="back" style="margin-top:8px">Recuperar mi cuenta</button></details>'}</div></form>`;
+  $('hn')?.addEventListener('input',e=>$('sitio').textContent=e.target.value.trim()||'Tu sitio');
+  if(ICONO&&!S&&!inv){const f=$('hello'),nuevo=document.createElement('form');nuevo.id='rec';nuevo.className='card';nuevo.style.cssText='max-width:480px;margin:24px auto;align-self:start';
     nuevo.innerHTML='<h2>Entra con tu cuenta</h2><p>Abre Cuadra en el navegador, toca tu nombre, arriba, y pulsa <b>Copiar mi enlace personal</b>. Después, pégalo aquí.</p><label>Tu enlace personal<input id="hl" required autocomplete="off"></label><p id="herr2" role="alert" style="color:var(--hot)"></p><button class="go">Entrar</button><button type="button" class="txt" data-a="nuevo">Es mi primera vez en Cuadra</button>';
     f.hidden=true;f.before(nuevo);nuevo.onsubmit=e=>{e.preventDefault();act.back()}}
   $('hello').onsubmit=async e=>{e.preventDefault();e.stopPropagation();const b=e.submitter;b.disabled=true;try{
@@ -292,7 +333,7 @@ const act={
  back:()=>{const k=$('hl').value.split('#yo=')[1]?.trim();if(k){location.hash='yo='+k;location.reload()}else ($('herr2')||$('herr')).textContent='Ese enlace no parece un enlace personal.';return 1},nuevo:()=>{$('rec').remove();$('hello').hidden=false;return 1},
  // Al tocar un tramo se amplía a todo el rato en que esas mismas personas siguen libres.
  pick:d=>{const g=G(),w=g.members.map(p=>free(g,p,d.d).find(x=>x[0]<=+d.s&&x[1]>=+d.e)).filter(Boolean);V.day=d.d;render();askEvent({d:d.d,s:Math.max(...w.map(x=>x[0])),e:Math.min(...w.map(x=>x[1]))});return 1},
- goto:d=>{if(!$('e'+d.i)){V.view=S.events.find(x=>x.id===d.i).g;V.mine=false;render()}$('e'+d.i)?.scrollIntoView({behavior:'smooth',block:'start'});return 1},rsvp:d=>run('votar',{quedada:d.i,voto:d.v},!G()&&d.v==='no'?'Ya no sale aquí. Puedes cambiar el voto en el grupo.':''),
+ goto:d=>{if(!$('e'+d.i)){V.view=S.events.find(x=>x.id===d.i).g;V.mine=false;render()}$('e'+d.i)?.scrollIntoView({behavior:'smooth',block:'start'});return 1},rsvp:d=>(V.pop=d.i,run('votar',{quedada:d.i,voto:d.v},!G()&&d.v==='no'?'Ya no sale aquí. Puedes cambiar el voto en el grupo.':'')),
  ok:d=>run('confirmar',{quedada:d.i},'Quedada confirmada. Ese rato ya no sale libre en otros grupos.'),
  delev:d=>{const x=S.events.find(x=>x.id===d.i);sure('¿Cancelar la quedada?',(by_(x)===S.me?'':`La propuso ${esc(S.people[by_(x)]||'alguien que ya no está')}. `)+'Desaparecerá para todo el grupo, con sus votos.',()=>send('cancelar',{quedada:d.i},'Quedada cancelada.'),'Cancelar quedada');return 1},
  more:d=>{const x=S.events.find(x=>x.id===d.i);ask(esc(x.name),`<button type="button" data-a="copyev" data-i="${x.id}">Compartir en WhatsApp</button>${by_(x)===S.me||S.groups.find(g=>g.id===x.g).owner===S.me?`<button type="button" data-a="delev" data-i="${x.id}" style="color:var(--hot)">Cancelar quedada</button>`:''}`,()=>{},'');return 1},
