@@ -68,7 +68,7 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 .tag.vote{background:var(--sun);color:#1b1b3a}.tag.conf{background:var(--blue);color:var(--on)}summary{cursor:pointer;padding-block:8px;color:var(--soft);font-size:14px}article{scroll-margin-top:16px}
 .li{border-top:1px solid var(--line);padding-top:10px;flex-wrap:nowrap}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.days label{position:relative;display:block}.days input{position:absolute;inset:0;opacity:0;height:100%;min-height:0;cursor:pointer}
-.days span{display:block;text-align:center;border:1.5px solid var(--line);border-radius:12px;padding:6px 0;font-size:14px;line-height:1.25}.days b{display:block;font-size:17px}.days :checked+span{background:var(--blue);color:var(--on);border-color:transparent}.days :checked+span b{color:inherit}.days :focus-visible+span{outline:3px solid var(--hot)}
+.days span{display:block;text-align:center;border:1.5px solid var(--line);border-radius:12px;padding:6px 0;font-size:14px;line-height:1.25}.days b{display:block;font-size:17px}.days :checked+span{background:var(--blue);color:var(--on);border-color:transparent}.days :checked+span b{color:inherit}.days :focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
 .pre{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pre button{padding-inline:2px;font-size:15px}
 .chk{grid-auto-flow:column;grid-template-columns:24px 1fr;align-items:center;gap:10px;min-height:44px}.chk input{width:22px;min-height:22px;accent-color:var(--blue)}
 .gtop{display:flex;gap:8px;align-items:center;margin-bottom:18px}.gtop>div{flex:1}.gtop h2{overflow-wrap:anywhere}.gtop button{flex:none}.gtop .ppl{border:0;background:none;padding:0 12px 0 0;margin-bottom:-8px;color:var(--soft);font-size:15px;font-weight:400}.mem{display:grid;gap:4px;max-height:38vh;overflow-y:auto}.mem .row{flex-wrap:nowrap;min-height:44px}.mem span{overflow-wrap:anywhere}
@@ -109,6 +109,13 @@ header h1{font-size:24px;font-weight:700}header h1 svg{width:32px}header button{
 /* Hoja de apuntar horas */
 dialog{border-radius:28px}@media(max-width:600px){dialog{border-radius:32px 32px 0 0}}dialog h2{font-size:30px;line-height:1.05;letter-spacing:-.6px;overflow-wrap:anywhere}
 .days span{border-color:transparent;background:var(--panel);border-radius:15px;padding:10px 0}.days b{font-size:20px}.pre{grid-template-columns:1fr 1fr}.pre button{min-height:58px;font-size:18px;font-weight:700;background:var(--panel);border-color:transparent;border-radius:18px}dialog .go{min-height:52px;flex:1}
+dialog h2:focus{outline:none}.pre button{display:grid;gap:0;place-content:center;line-height:1.25}.pre small{font-size:14px;font-weight:400;color:var(--soft)}.pre [aria-pressed=true]{background:var(--ink);color:var(--bg)}.pre [aria-pressed=true] small{color:inherit}
+/* Desde, hasta y día: listas del móvil con aspecto de casilla. No se usan los campos de hora y fecha porque en iPhone se salen de su sitio. */
+.tile{position:relative;gap:0;background:var(--panel);border-radius:18px;padding:10px 16px 0}.tile select{appearance:none;-webkit-appearance:none;border:0;background:none;padding:0 22px 8px 0;min-height:44px;font-size:22px;font-weight:700;text-overflow:ellipsis;cursor:pointer}.tile:focus-within{outline:3px solid var(--blue);outline-offset:2px}.tile select:focus{outline:none}
+.tile::after{content:'';position:absolute;right:18px;bottom:26px;width:8px;height:8px;border:solid var(--soft);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);pointer-events:none}
+.del{color:var(--hot);border:0;background:none}#fw{border-radius:18px;padding:12px 16px;font-weight:500;background:var(--panel)}#frm #err:empty{display:none}
+/* Con el teclado abierto, la hoja sube justo encima de él. --kb es lo que tapa y --vv lo que queda a la vista. */
+@media(max-width:600px){dialog{margin-bottom:var(--kb,0px);max-height:calc(var(--vv,100dvh) - 12px);overflow-y:auto}}
 /* Entrada: las casillas del grupo y la tuya, vacía. */
 body.hola{background:#6a2ee6;min-height:100dvh;display:flex;flex-direction:column}.hola main{flex:1;width:100%;display:flex;padding-bottom:0}.hola main>form,.hola main>section{flex:1}.hoja .otra{justify-content:center}#hello.in{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:24px;color:#fff}#hello.in[hidden]{display:none}
 .puestos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.puestos span{height:clamp(72px,12.5vh,107px);border-radius:28px;background:#45d492;color:#0b2417;display:grid;place-items:center;font-size:24px;font-weight:700}.puestos svg{width:42px}
@@ -142,8 +149,7 @@ const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const day=n=>{const d=new Date();return iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
 const D=s=>new Date(s+'T12:00'),shift=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
-const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),toM=t=>{const [h,m]=t.split(':');return h*60+ +m};
-const range=(a,b)=>{const s=toM(a);let e=toM(b);if(e<=s)e+=1440;return [s,e]};
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const long=s=>D(s).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
 // En qué semana cae un día, contando desde hoy (0 = de hoy a dentro de 6 días).
 const wk=d=>Math.max(0,Math.floor(Math.round((D(d)-D(day(0)))/864e5)/7));
@@ -217,20 +223,28 @@ function oneDay(g,d){const N=g.members.length,L=lists(g,d),seg=segments(L),ev=ev
     return `<button class="seg" data-a="pick" data-d="${d}" data-s="${s}" data-e="${e}" style="${st};${tone(g,n)}" aria-label="De ${hm(s)} a ${hm(e)}: podéis ${n} de ${N}. ${esc(few(who))}. Proponer quedada">${e-s>=30?`<span><b>${n}</b> ${esc(few(who))}</span>`:''}${e-s>=90?`<span class="h">${hm(s)} – ${hm(e)}</span>`:''}</button>`})}`:'<p class="s">Nadie ha apuntado horas este día.</p>'}
   ${yes.length?`<details><summary>Ver las horas de cada uno</summary><div class="st">${yes.map(p=>`<div class="row sp"><b>${esc(nm(p))}</b><span class="s">${L[p].map(x=>hm(x[0])+' – '+hm(x[1])).join(', ')}</span></div>`).join('')}</div></details>`:''}${nope.length&&yes.length?`<p class="s">Sin hueco: ${esc(few(nope))}</p>`:''}</section>`}
 
-const ADD='<button class="go" id="plus" data-a="add">+ Añadir mis horas</button>',PRE=[['Mañana','10:00','14:00'],['Tarde','16:00','20:00'],['Noche','20:00','00:00'],['Todo','10:00','00:00']];
+const ADD='<button class="go" id="plus" data-a="add">+ Añadir mis horas</button>',PRE=[['Mañana',600,840],['Tarde',960,1200],['Noche',1200,1440],['Todo',600,1440]];
+// Desde y hasta, de media en media hora. Si la hora que ya había no cae en media, se añade a la lista. Hasta siempre va después de desde.
+const lista=(a,b,v)=>{const l=[];for(let m=a;m<=b;m+=30)l.push(m);if(!l.includes(v))l.push(v);return l.sort((x,y)=>x-y).map(m=>`<option value="${m}"${m===v?' selected':''}>${hm(m)}${m<=1440?'':m<=1800?' (madrugada)':' (día siguiente)'}</option>`).join('')};
+const hasta=(s,e)=>{const a=Math.floor(s/30)*30+30;return lista(a,Math.min(a+1410,2880),e)};
+const horas=(s,e)=>`<div class="time"><label class="tile">Desde<select id="fs">${lista(0,1410,s)}</select></label><label class="tile">Hasta<select id="fe">${hasta(s,e)}</select></label></div>`;
+const lee=()=>[+$('fs').value,+$('fe').value],pon=(s,e)=>{$('fs').innerHTML=lista(0,1410,s);$('fe').innerHTML=hasta(s,e)};
+const cuadraHoras=()=>{const [s,e]=lee();$('fe').innerHTML=hasta(s,e>s?e:s+120)};
 // Hoja para crear o editar mis horas en el grupo abierto. i = tramo que se edita, si lo hay.
 function askFree(d,s,e,i){const g=G(),others=i==null?S.groups.filter(k=>k!==g):[];if(d<day(0))d=day(0);const w=wk(d)*7,ds=[...Array(7)].map((_,k)=>day(w+k));
-  ask(i==null?`¿Cuándo puedes quedar con ${esc(g.name)}?`:'Editar mis horas',`<div class="days">${ds.map(x=>`<label><input type="checkbox" name="dd" id="c${x}" value="${x}"${x===d?' checked':''} aria-label="${long(x)}"><span>${D(x).toLocaleDateString('es',{weekday:'short'})}<b>${D(x).getDate()}</b></span></label>`).join('')}</div>
-  <div class="pre">${PRE.map(p=>`<button type="button" data-a="pre" data-s="${p[1]}" data-e="${p[2]}">${p[0]}</button>`).join('')}</div>
-  <div class="time"><label>Desde<input type="time" id="fs" required value="${hm(s)}"></label><label>Hasta<input type="time" id="fe" required value="${hm(e)}"></label></div>
-  <label class="chk"><input type="checkbox" id="rep"><span>Repetir también las próximas 4 semanas</span></label>${others.length?`<div><p class="s">Añadir también en:</p>${others.map(k=>`<label class="chk"><input type="checkbox" name="og" value="${k.id}"><span>${esc(k.name)}</span></label>`).join('')}</div>`:''}${i==null?'':`<button type="button" data-a="delrange" data-d="${d}" data-v="${i}">Eliminar</button>`}`,()=>{
+  ask(i==null?'¿Cuándo puedes?':'Cambiar mis horas',`<p class="s">${i==null?`Marca uno o varios días. Se guarda en <b>${esc(g.name)}</b>.`:`En <b>${esc(g.name)}</b>.`}</p><div class="days">${ds.map(x=>`<label><input type="checkbox" name="dd" id="c${x}" value="${x}"${x===d?' checked':''} aria-label="${long(x)}"><span>${D(x).toLocaleDateString('es',{weekday:'short'})}<b>${D(x).getDate()}</b></span></label>`).join('')}</div>
+  <div class="pre">${PRE.map(p=>`<button type="button" data-a="pre" data-s="${p[1]}" data-e="${p[2]}">${p[0]}<small>${hm(p[1])} – ${hm(p[2])}</small></button>`).join('')}</div>
+  ${horas(s,e)}
+  <details><summary>${others.length?'Repetir o añadir en otros grupos':'Repetir otras semanas'}</summary><label class="chk"><input type="checkbox" id="rep"><span>Repetir también las próximas 4 semanas</span></label>${others.map(k=>`<label class="chk"><input type="checkbox" name="og" value="${k.id}"><span>Añadir también en ${esc(k.name)}</span></label>`).join('')}</details>${i==null?'':`<button type="button" class="del" data-a="delrange" data-d="${d}" data-v="${i}">Eliminar estas horas</button>`}`,()=>{
   const to=[...document.querySelectorAll('[name=dd]:checked')].map(x=>x.value);if(!to.length)return'Marca al menos un día.';
-  const x=range($('fs').value,$('fe').value),reps=$('rep').checked?4:0,cambios={},old={};
+  const x=lee(),reps=$('rep').checked?4:0,cambios={},old={};
   // En cada grupo elegido se suma el tramo nuevo a lo que ya hubiera. Al editar, antes se quita el tramo viejo.
   for(const k of [g,...others.filter(k=>document.querySelector(`[name=og][value="${k.id}"]`).checked)]){const dias=cambios[k.id]={},was=old[k.id]={};
     const get=q=>{if(!dias[q]){was[q]=raw(k,S.me,q);dias[q]=was[q].filter((_,n)=>!(q===d&&n===i))}return dias[q]};if(i!=null)get(d);
     for(const a of to)for(let n=0;n<=reps;n++){const q=shift(a,7*n);dias[q]=merge([...get(q).map(v=>[...v]),[...x]])}}
-  const n=Object.keys(cambios).length;return send('guardar_libre',{cambios},n>1?`Horas guardadas en ${n} grupos.`:'Horas guardadas.',old)})}
+  const n=Object.keys(cambios).length;return send('guardar_libre',{cambios},n>1?`Horas guardadas en ${n} grupos.`:'Horas guardadas.',old)});
+  // Marca el atajo que coincide con las horas puestas y dice en el botón cuántos días se guardan.
+  oninp=()=>{cuadraHoras();const [a,b]=lee(),n=document.querySelectorAll('[name=dd]:checked').length;for(const p of document.querySelectorAll('.pre button'))p.setAttribute('aria-pressed',+p.dataset.s===a&&+p.dataset.e===b);$('frm').querySelector('.go').textContent=n>1?`Guardar en ${n} días`:'Guardar'};oninp()}
 
 const by_=x=>x.by||'yo';
 // Quién tiene libre el rato de una quedada en votación. Con ella confirmada ya no se sabe: ese rato deja de salir libre, y mandan los votos.
@@ -291,7 +305,10 @@ function toast(t,u){undo=u;$('toast').hidden=false;$('toast').innerHTML=esc(t)+(
 const copy=t=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado. Pégalo en WhatsApp.'),()=>ask('Copia este texto',`<textarea id="cp" rows="7" style="width:100%;font:inherit" readonly>${esc(t)}</textarea>`,()=>{},'Cerrar'));
 // En el móvil abre el menú de compartir (WhatsApp y demás). En el ordenador, o si no se puede, copia el texto.
 const share=t=>navigator.share&&matchMedia('(pointer:coarse)').matches?navigator.share({text:t}).catch(e=>{if(e.name!=='AbortError')copy(t)}):copy(t);
-let onok,oninp;function ask(title,body,fn,ok='Guardar'){onok=fn;oninp=null;$('frm').innerHTML=`<h2>${title}</h2>${body}<p id="err" role="alert" style="color:var(--hot)"></p><div class="row">${ok?`<button class="go">${ok}</button>`:''}<button type="button" data-a="close">Cerrar</button></div>`;if(!$('dlg').open)$('dlg').showModal()}
+let onok,oninp;function ask(title,body,fn,ok='Guardar'){onok=fn;oninp=null;$('frm').innerHTML=`<h2 tabindex="-1" autofocus>${title}</h2>${body}<p id="err" role="alert" style="color:var(--hot)"></p><div class="row">${ok?`<button class="go">${ok}</button>`:''}<button type="button" data-a="close">Cerrar</button></div>`;if(!$('dlg').open)$('dlg').showModal();$('frm').querySelector('h2').focus();$('dlg').scrollTop=0}
+// El teclado del móvil tapa la parte de abajo sin avisar a la página: se mide lo que queda a la vista y la hoja se pone encima.
+if(window.visualViewport){const v=visualViewport,mide=()=>{const k=innerHeight-v.height-v.offsetTop,on=v.scale<1.05&&innerHeight-v.height>120,d=$('dlg').style;d.setProperty('--kb',on?Math.max(0,k)+'px':'0px');on?d.setProperty('--vv',v.height+'px'):d.removeProperty('--vv');
+  const a=document.activeElement;if(on&&$('dlg').open&&a?.matches('input'))a.scrollIntoView({block:'nearest'})};v.addEventListener('resize',mide);v.addEventListener('scroll',mide)}
 const opt=(o,v)=>o.map(([k,t])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`).join('');
 function askGroup(g){const own=!g||g.owner===S.me;
   ask(g?esc(g.name):'Nuevo grupo',`${g?`<div class="mem">${g.members.map(p=>`<div class="row sp"><span>${esc(nm(p))}</span>${own&&p!==S.me?`<button type="button" data-a="kick" data-i="${p}">Sacar</button>`:''}</div>`).join('')}</div>`:''}
@@ -301,9 +318,9 @@ function askGroup(g){const own=!g||g.owner===S.me;
   if(g)return send('editar_grupo',{grupo:g.id,nombre,minimo},'Grupo actualizado.');
   const had=S.groups.map(x=>x.id);await send('crear_grupo',{nombre,minimo});V.view=S.groups.find(x=>!had.includes(x.id)).id;render();toast('Grupo creado. Pulsa Invitar para pasar el enlace.')},own?'Guardar':'Vale')}
 const sure=(t,b,fn,ok)=>ask(t,`<p>${b}</p>`,fn,ok);
-function askEvent(d){const g=G(),[dd,ds,de]=norm(d.d,+d.s,+d.e);ask('Proponer quedada',`<label>¿Qué hacemos? (opcional)<input id="fn" maxlength="80" placeholder="Cenar, bolera, por decidir"></label><label>Día<input type="date" id="fd" required min="${day(0)}" value="${dd}"></label><div class="time"><label>Desde<input type="time" id="fs" required value="${hm(ds)}"></label><label>Hasta<input type="time" id="fe" required value="${hm(de)}"></label></div><p id="fw" role="status"></p>`,()=>{
-  const [s,e]=range($('fs').value,$('fe').value);if(started({date:$('fd').value,s}))return'Esa hora ya ha pasado.';return send('proponer',{grupo:g.id,nombre:$('fn').value,dia:$('fd').value,desde:s,hasta:e},'Propuesta creada. Ya podéis votar.')},'Proponer');
-  oninp=()=>{if(!$('fd').value||!$('fs').value||!$('fe').value)return;const w=can(g,$('fd').value,...range($('fs').value,$('fe').value)),n=w.length,N=g.members.length;$('fw').textContent=n?`Podéis ${n} de ${N} todo el rato: ${few(w)}.`:'Nadie tiene libre todo ese rato.';$('fw').style.cssText='font-weight:500;color:var(--'+(n>=quo(g)?'ok':'hot')+')'};oninp()}
+function askEvent(d){const g=G(),[dd,ds,de]=norm(d.d,+d.s,+d.e),dias=[...new Set([...Array(90)].map((_,k)=>day(k)).concat(dd))].sort();ask('Proponer quedada',`<label class="tile">Día<select id="fd">${dias.map(x=>`<option value="${x}"${x===dd?' selected':''}>${long(x)}</option>`).join('')}</select></label>${horas(ds,de)}<p id="fw" role="status"></p><label>¿Qué hacemos? (opcional)<input id="fn" maxlength="80" placeholder="Cenar, bolera, por decidir" autocomplete="off" enterkeyhint="done"></label>`,()=>{
+  const [s,e]=lee();if(started({date:$('fd').value,s}))return'Esa hora ya ha pasado.';return send('proponer',{grupo:g.id,nombre:$('fn').value,dia:$('fd').value,desde:s,hasta:e},'Propuesta creada. Ya podéis votar.')},'Proponer');
+  oninp=()=>{cuadraHoras();const w=can(g,$('fd').value,...lee()),n=w.length,N=g.members.length;$('fw').textContent=n?`Podéis ${n} de ${N} todo el rato: ${few(w)}.`:'Nadie tiene libre todo ese rato.';$('fw').style.color='var(--'+(n>=quo(g)?'ok':'hot')+')'};oninp()}
 
 // Mi cuenta: cambiar el nombre y, si se quiere, usuario y contraseña. También se abre desde una invitación, antes de entrar en el grupo.
 const VER='<label class="chk"><input type="checkbox" data-ver><span>Ver la contraseña</span></label>';
@@ -338,7 +355,7 @@ const act={
  // Abre el día debajo de su semana, o lo cierra si ya estaba abierto. Si no cabe, sube la pantalla para que se vea.
  day:d=>{V.open=!(V.open&&V.day===d.v);V.day=d.v;render();const r=$('dia')?.getBoundingClientRect(),c=$('d'+d.v);if(r&&(r.bottom>innerHeight-(innerWidth<860?80:0)||c.getBoundingClientRect().top<0))c.scrollIntoView({behavior:'smooth',block:'start'});return 1},
  week:d=>{V.week=Math.max(0,V.week+d.v*(G()?4:1));V.day=day(V.week*7);V.open=false},
- tap:()=>1,add:d=>(askFree(d.v||V.day,1080,1320),1),edit:d=>{const x=raw(G(),S.me,d.d)[+d.i];askFree(d.d,x[0],x[1],+d.i);return 1},pre:d=>{$('fs').value=d.s;$('fe').value=d.e;return 1},
+ tap:()=>1,add:d=>(askFree(d.v||V.day,1080,1320),1),edit:d=>{const x=raw(G(),S.me,d.d)[+d.i];askFree(d.d,x[0],x[1],+d.i);return 1},pre:d=>{pon(+d.s,+d.e);oninp();return 1},
  delrange:d=>{$('dlg').close();const g=G(),o=raw(g,S.me,d.d);return run('guardar_libre',{cambios:{[g.id]:{[d.d]:o.filter((_,k)=>k!==+d.v)}}},'Horas eliminadas.',{[g.id]:{[d.d]:o}})},
  newgroup:()=>(askGroup(),1),editgroup:()=>(askGroup(G()),1),
  invite:()=>{const g=G();share(`Apunta cuándo puedes quedar en "${g.name}". Se tarda medio minuto y no hay que instalar nada:\n${invite(g)}`);return 1},
