@@ -79,7 +79,7 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 .cal .cel{min-height:56px;padding:4px 0;display:grid;grid-template-rows:auto 1fr 8px;justify-items:center;background:var(--panel);border-color:transparent}.cel small{font-size:13px;line-height:1.2}.cal .cel b{font-size:21px;line-height:1.1;align-self:center}.cel.on{border:2.5px solid var(--ink)}
 .dot{display:flex;gap:3px}.dot i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1.5px var(--bg)}.cel{scroll-margin-top:12px}.cel u{font-size:14px;text-decoration:none}
 .cas .dia{grid-column:1/-1;margin-block:4px;transform:translateX(var(--x,0))}.cal.anim .dia{transition:transform .16s ease-out}.cas .dia .col{transform:none}.dia{border:1.5px solid var(--ink);border-radius:18px;padding:14px;display:grid;gap:8px}.uno{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px}.uno .hrs,.uno .col{height:clamp(380px,52vh,520px)}
-.uno .col button.seg{font-weight:400;font-size:14px;text-align:left;place-content:start stretch;padding:2px 8px;border-radius:6px}.uno .seg span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uno .seg b{font-size:16px;margin-right:3px}.uno .seg .h{font-size:13px}.uno .col button.mio{left:0;border-radius:6px;font-size:15px;font-weight:500}
+.uno .col button.seg{font-weight:400;font-size:14px;text-align:left;place-content:start stretch;padding:2px 8px;border-radius:6px}.uno .seg span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uno .seg .todos{display:-webkit-box;-webkit-box-orient:vertical;white-space:normal}.uno .seg b{font-size:16px;margin-right:3px}.uno .seg .h{font-size:13px}.uno .col button.mio{left:0;border-radius:6px;font-size:15px;font-weight:500}
 .pue{color:var(--ok);font-size:15px}
 /* Deslizar para cambiar de semana: se mueven los días, las horas de la izquierda se quedan. */
 .cal{overflow-x:clip;touch-action:pan-y}.cal .d,.cal .col{transform:translateX(var(--x,0))}.cal.anim .d,.cal.anim .col{transition:transform .16s ease-out}.cal>span:first-child,.hrs{z-index:2;background:var(--bg)}.cal>span:first-child{position:relative}
@@ -179,6 +179,7 @@ function free(g,p,d){const cuts=S.events.filter(x=>x.ok&&['si','quiza'].includes
 const lists=(g,d,lo=0,hi=1800)=>Object.fromEntries(g.members.map(p=>[p,free(g,p,d).map(([s,e])=>[Math.max(s,lo),Math.min(e,hi)]).filter(x=>x[1]>x[0])]));
 const live=x=>x.date>=day(0);
 const quo=g=>Math.min(Math.max(2,g.members.length),g.min||Math.max(2,Math.ceil(g.members.length/2)));
+// Lista corta, solo para los huecos del calendario donde no caben todos los nombres.
 const few=l=>l.length>5?names(l.slice(0,4))+' y '+(l.length-4)+' más':names(l);
 // Tiempo libre de un día contando lo que llega de la noche anterior y lo que sigue en el día siguiente.
 const around=(g,p,d)=>merge([-1,0,1].flatMap(k=>free(g,p,shift(d,k)).map(([s,e])=>[s+k*1440,e+k*1440])));
@@ -214,14 +215,16 @@ function weeks(g,m){const N=g.members.length,Q=quo(g),ds=[...Array(28)].map((_,i
   ${key(m?[['var(--ok)','Horas apuntadas']]:[['color-mix(in srgb,var(--ok) 18%,var(--panel))',`Menos de ${Q}`],['color-mix(in srgb,var(--ok) 48%,var(--panel))',`${Q} o más, suficiente`],['var(--ok)','Podéis todos']])}</div>`}
 // Dibujo de un día: los tramos a la izquierda y las quedadas a la derecha, para que no los tapen.
 function oneCol(seg,ev,attrs,draw){const W=ev.length?36/ev.length:0,{lo,H,hrs,pos}=scale([...seg,...ev.map(e=>[e.s,e.e])]);
-  return `<div class="uno">${hrs}<div class="col" ${attrs} data-lo="${lo}" data-h="${H}">${seg.map((x,i)=>draw(x,i,`${pos(x[0],x[1])};right:${ev.length?37:0}%`)).join('')}${ev.map((e,i)=>evBtn(e,`${pos(e.s,e.e)};left:${64+i*W}%;width:${W}%;right:auto`)).join('')}</div></div>`}
+  return `<div class="uno">${hrs}<div class="col" ${attrs} data-lo="${lo}" data-h="${H}">${seg.map((x,i)=>draw(x,i,`${pos(x[0],x[1])};right:${ev.length?37:0}%`,(x[1]-x[0])/H*Math.min(520,Math.max(380,innerHeight*.52)))).join('')}${ev.map((e,i)=>evBtn(e,`${pos(e.s,e.e)};left:${64+i*W}%;width:${W}%;right:auto`)).join('')}</div></div>`}
 // Un día en mis horas: tocar un hueco apunta y tocar un tramo lo edita.
 function myDay(g,d){return `<section class="dia" id="dia"><h3>${long(d)}</h3><p class="s">Toca a la hora que puedas quedar. Toca una franja verde para cambiarla o borrarla.</p>${oneCol(raw(g,S.me,d),evs(g,d,1),`data-a="tap" data-v="${d}"`,([s,e],i,st)=>`<button class="mio" data-a="edit" data-d="${d}" data-i="${i}" style="${st}" aria-label="De ${hm(s)} a ${hm(e)}. Editar">${e-s>=30?hm(s)+' – '+hm(e):''}</button>`)}</section>`}
 // Un día del grupo: quién puede en cada rato.
 function oneDay(g,d){const N=g.members.length,L=lists(g,d),seg=segments(L),ev=evs(g,d),yes=g.members.filter(p=>L[p].length),nope=g.members.filter(p=>!L[p].length);
-  return `<section class="dia" id="dia"><h3>${long(d)}</h3>${seg.length||ev.length?`<p class="s">Toca un hueco verde para proponer quedada.</p>${oneCol(seg,ev,'',([s,e,n],i,st)=>{const who=g.members.filter(p=>L[p].some(x=>x[0]<=s&&x[1]>=e));
-    return `<button class="seg" data-a="pick" data-d="${d}" data-s="${s}" data-e="${e}" style="${st};${tone(g,n)}" aria-label="De ${hm(s)} a ${hm(e)}: podéis ${n} de ${N}. ${esc(few(who))}. Proponer quedada">${e-s>=30?`<span><b>${n}</b> ${esc(few(who))}</span>`:''}${e-s>=90?`<span class="h">${hm(s)} – ${hm(e)}</span>`:''}</button>`})}`:'<p class="s">Nadie ha apuntado horas este día.</p>'}
-  ${yes.length?`<details><summary>Ver las horas de cada uno</summary><div class="st">${yes.map(p=>`<div class="row sp"><b>${esc(nm(p))}</b><span class="s">${L[p].map(x=>hm(x[0])+' – '+hm(x[1])).join(', ')}</span></div>`).join('')}</div></details>`:''}${nope.length&&yes.length?`<p class="s">Sin hueco: ${esc(few(nope))}</p>`:''}</section>`}
+  return `<section class="dia" id="dia"><h3>${long(d)}</h3>${seg.length||ev.length?`<p class="s">Toca un hueco verde para proponer quedada.</p>${oneCol(seg,ev,'',([s,e,n],i,st,px)=>{const who=g.members.filter(p=>L[p].some(x=>x[0]<=s&&x[1]>=e)),
+      // Líneas de nombres que caben en el hueco, según su alto en pantalla. Con dos o más salen todos los nombres.
+      li=Math.floor((px-7-(e-s>=90?16:0))/18);
+    return `<button class="seg" data-a="pick" data-d="${d}" data-s="${s}" data-e="${e}" style="${st};${tone(g,n)}" aria-label="De ${hm(s)} a ${hm(e)}: podéis ${n} de ${N}. ${esc(names(who))}. Proponer quedada">${e-s>=30?`<span${li>1?` class="todos" style="-webkit-line-clamp:${li}"`:''}><b>${n}</b> ${esc((li>1?names:few)(who))}</span>`:''}${e-s>=90?`<span class="h">${hm(s)} – ${hm(e)}</span>`:''}</button>`})}`:'<p class="s">Nadie ha apuntado horas este día.</p>'}
+  ${yes.length?`<details><summary>Ver las horas de cada uno</summary><div class="st">${yes.map(p=>`<div class="row sp"><b>${esc(nm(p))}</b><span class="s">${L[p].map(x=>hm(x[0])+' – '+hm(x[1])).join(', ')}</span></div>`).join('')}</div></details>`:''}${nope.length&&yes.length?`<p class="s">Sin hueco: ${esc(names(nope))}</p>`:''}</section>`}
 
 const ADD='<button class="go" id="plus" data-a="add">+ Añadir mis horas</button>',PRE=[['Mañana',600,840],['Tarde',960,1200],['Noche',1200,1440],['Todo',600,1440]];
 // Desde y hasta, de media en media hora. Si la hora que ya había no cae en media, se añade a la lista. Hasta siempre va después de desde.
@@ -275,7 +278,7 @@ function render(){const f=document.activeElement?.id,g=G();if(!g)V.view='me';
     ${N===1?'<section class="card" style="margin-bottom:24px"><h3>Invita a tus amigos</h3><p>De momento estás tú. Pasa el enlace y, cuando entren, veréis cuándo podéis quedar.</p><button class="go" data-a="invite">Invitar</button></section>':''}
     ${quedadas.length?`<section class="st" style="margin-bottom:28px"><h2>Quedadas</h2><div class="plans">${quedadas.map(evCard).join('')}</div></section>`:''}
     <div class="${mis.length?'two':''}"><div class="st"><h2>¿Cuándo os cuadra?</h2><div class="seg2"><button id="tm" data-a="mode" data-v="1" aria-pressed="${V.mine}">Mis horas</button><button id="tg" data-a="mode" data-v="" aria-pressed="${!V.mine}">Todo el grupo</button></div><p class="s">${V.mine?'Toca un día para apuntar, cambiar o borrar tus horas. Solo cuentan en este grupo.':'El número es cuánta gente coincide al menos una hora. Toca un día para ver a qué horas.'}</p>${weeks(g,V.mine)}</div>${mis.length?'<div class="st">':''}
-    ${mis.length?`<section class="card"><h3>${mis.length===1?'Falta 1 persona':`Faltan ${mis.length} personas`} por apuntar horas</h3><p class="s">${esc(few(mis))}</p><button data-a="nudge">Enviar recordatorio</button></section></div>`:''}</div>`}
+    ${mis.length?`<section class="card"><h3>${mis.length===1?'Falta 1 persona':`Faltan ${mis.length} personas`} por apuntar horas</h3><p class="s">${esc(names(mis))}</p><button data-a="nudge">Enviar recordatorio</button></section></div>`:''}</div>`}
   // Los avisos esperan a que hayas hecho algo que merezca la pena guardar, y salen de uno en uno.
   if(Object.values(S.avail).some(a=>Object.keys(a[S.me]||{}).length)||S.events.some(x=>x.rsvp[S.me])){
     if(MOVIL&&!ICONO&&!store('cuadra-icono'))aviso=`<section class="card" style="margin-bottom:24px"><h3>Pon Cuadra en tu móvil</h3><p>Tendrás un icono como el de cualquier app y entrarás directo en tu cuenta.</p><div class="row"><button class="go" data-a="icon">Ver cómo</button><button class="txt" data-a="noicon">Ahora no</button></div></section>`;
@@ -320,7 +323,7 @@ function askGroup(g){const own=!g||g.owner===S.me;
 const sure=(t,b,fn,ok)=>ask(t,`<p>${b}</p>`,fn,ok);
 function askEvent(d){const g=G(),[dd,ds,de]=norm(d.d,+d.s,+d.e),dias=[...new Set([...Array(90)].map((_,k)=>day(k)).concat(dd))].sort();ask('Proponer quedada',`<label class="tile">Día<select id="fd">${dias.map(x=>`<option value="${x}"${x===dd?' selected':''}>${long(x)}</option>`).join('')}</select></label>${horas(ds,de)}<p id="fw" role="status"></p><label>¿Qué hacemos? (opcional)<input id="fn" maxlength="80" placeholder="Cenar, bolera, por decidir" autocomplete="off" enterkeyhint="done"></label>`,()=>{
   const [s,e]=lee();if(started({date:$('fd').value,s}))return'Esa hora ya ha pasado.';return send('proponer',{grupo:g.id,nombre:$('fn').value,dia:$('fd').value,desde:s,hasta:e},'Propuesta creada. Ya podéis votar.')},'Proponer');
-  oninp=()=>{cuadraHoras();const w=can(g,$('fd').value,...lee()),n=w.length,N=g.members.length;$('fw').textContent=n?`Podéis ${n} de ${N} todo el rato: ${few(w)}.`:'Nadie tiene libre todo ese rato.';$('fw').style.color='var(--'+(n>=quo(g)?'ok':'hot')+')'};oninp()}
+  oninp=()=>{cuadraHoras();const w=can(g,$('fd').value,...lee()),n=w.length,N=g.members.length;$('fw').textContent=n?`Podéis ${n} de ${N} todo el rato: ${names(w)}.`:'Nadie tiene libre todo ese rato.';$('fw').style.color='var(--'+(n>=quo(g)?'ok':'hot')+')'};oninp()}
 
 // Mi cuenta: cambiar el nombre y, si se quiere, usuario y contraseña. También se abre desde una invitación, antes de entrar en el grupo.
 const VER='<label class="chk"><input type="checkbox" data-ver><span>Ver la contraseña</span></label>';
